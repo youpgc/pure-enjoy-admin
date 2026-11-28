@@ -122,8 +122,9 @@ export const JOURNEY_BATTLE_PARAM_GROUPS: BattleParamGroupDef[] = [
   {
     code: 'boss',
     label: '妖王冲撞',
-    intro: '妖王冲撞状态机的时序、距离、护罩上限与逐场递增。冷却仍走「怪物参数」逐怪配置。',
+    intro: '妖王降临预告时长、冲撞状态机的时序与距离、护罩上限与逐场递增。冷却仍走「怪物参数」逐怪配置。',
     params: [
+      { code: 'arrival_phantom_sec', label: '降临幻影预告(秒)', kind: 'duration', default: 5, min: 0, max: 20, step: 0.5, hint: '妖王降临前在落点显示半透明虚影与读秒，归零后原位替换为真身；0=关闭预告、按直接降临处理' },
       { code: 'charge_trigger_dist', label: '冲撞触发距离(px)', kind: 'number', default: 340, min: 50, max: 2000, step: 10 },
       { code: 'charge_windup_sec', label: '蓄力预警(秒)', kind: 'duration', default: 0.7, min: 0.1, max: 5, step: 0.1 },
       { code: 'charge_dash_sec', label: '突进时长(秒)', kind: 'duration', default: 0.55, min: 0.1, max: 5, step: 0.05 },
@@ -326,6 +327,7 @@ export const JOURNEY_BATTLE_PARAM_SUBGROUPS: Record<string, BattleParamSubGroupD
     { code: 'split', label: '分裂阈值', params: ['split_hp_ratio', 'split_hp_mult'] },
   ],
   boss: [
+    { code: 'arrival', label: '降临预告', params: ['arrival_phantom_sec'] },
     { code: 'charge', label: '冲撞时序', params: ['charge_trigger_dist', 'charge_windup_sec', 'charge_dash_sec', 'charge_speed_mult', 'charge_recover_sec'] },
     { code: 'stage', label: '逐场递增', params: ['stage_damage_gain', 'stage_hp_gain'] },
     { code: 'debuff', label: '技能冷却与负面态', params: ['skill_gcd', 'blind_damage', 'drain_damage', 'skill_dot_tick'] },
