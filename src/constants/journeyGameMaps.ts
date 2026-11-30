@@ -94,7 +94,7 @@ export const JOURNEY_SLOT_CODE_MAP: Record<string, { color: string; label: strin
   speed: { color: 'cyan', label: '转速' },
   damage: { color: 'red', label: '伤害' },
   knockback: { color: 'orange', label: '击退' },
-  lifesteal: { color: 'green', label: '吸血' },
+  lifesteal: { color: 'green', label: '汲取' },
   pierce: { color: 'purple', label: '穿刺' },
   magnet: { color: 'gold', label: '磁吸' },
   burn: { color: 'volcano', label: '灼烧' },
