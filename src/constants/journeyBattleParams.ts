@@ -84,6 +84,7 @@ export const JOURNEY_BATTLE_PARAM_GROUPS: BattleParamGroupDef[] = [
       { code: 'poison_sec', label: '淬毒·持续秒数', kind: 'duration', default: 5, min: 0.5, max: 30, step: 0.5, hint: '同一目标单次中毒持续时长；二次命中按该时长重置' },
       { code: 'supersonic_step_px', label: '超音速·每档移速(px/s)', kind: 'number', default: 30, min: 1, max: 1000, step: 5, hint: '静态移速超出基础移速多少 px/s 计一档；静态移速=基础移速×移速乘区，不含减速/定身' },
       { code: 'supersonic_tier_cap', label: '超音速·档数上限', kind: 'number', default: 10, min: 0, max: 100, step: 1, hint: '超出基准可计的档数上限；每级增伤在「武器维度槽」超音速行的 value_per_level 配置，该槽自身不加移速' },
+      { code: 'heavy_strike_spin_floor', label: '重击·转速乘区下限', kind: 'percent', default: 0.55, min: 0, max: 1, step: 0.05, hint: '重击扣减后的环绕转速乘区不低于该值；每级降速 5%，每级增伤在「武器维度槽」重击行的 value_per_level 配置' },
     ],
   },
   {
@@ -327,6 +328,12 @@ export const JOURNEY_BATTLE_PARAM_SUBGROUPS: Record<string, BattleParamSubGroupD
       label: '超音速',
       intro: '静态移速超出基础移速后按档距折算档数，乘槽等级增伤；该槽自身不加移速，取数不含减速/定身。每级增伤在「武器维度槽」超音速行配置。',
       params: ['supersonic_step_px', 'supersonic_tier_cap'],
+    },
+    {
+      code: 'heavy_strike',
+      label: '重击',
+      intro: '按槽等级扣减环绕转速乘区，扣减后不低于下限；每级降速固定 5%，每级增伤在「武器维度槽」重击行的 value_per_level 配置。',
+      params: ['heavy_strike_spin_floor'],
     },
     { code: 'hit_slots', label: '乾坤与淬毒', params: ['qiankun_base', 'poison_base', 'poison_sec'] },
   ],
