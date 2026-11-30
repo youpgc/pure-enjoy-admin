@@ -50,7 +50,7 @@ export const JOURNEY_BATTLE_PARAM_GROUPS: BattleParamGroupDef[] = [
   {
     code: 'weapon',
     label: '武器与汲取穿刺',
-    intro: '命中豁免、穿刺与汲取基准/上限、领域脉冲周期/扩散半径/驻留递增封顶、灼烧等级成长与法宝灼烧比例/时长、弹道目标上限与弹体寿命，及生机/金刚/回元/护体/缚灵五槽的周期与上限；另含嗜血/背水的低血阈值与乾坤/淬毒的护盾基数、毒伤比例和持续时长。各槽每级增量仍在「武器维度槽」表配置。',
+    intro: '命中豁免、穿刺与汲取基准/上限、领域脉冲周期/扩散半径/驻留递增封顶、灼烧等级成长与法宝灼烧比例/时长、弹道目标上限与弹体寿命，及生机/金刚/回元/护体/缚灵五槽的周期与上限；另含嗜血/背水的低血阈值、超音速的移速档距与档数上限、乾坤/淬毒的护盾基数与毒伤比例和持续时长。各槽每级增量仍在「武器维度槽」表配置。',
     params: [
       { code: 'hit_cd', label: '单扇叶命中豁免(秒)', kind: 'duration', default: 0.3, min: 0.05, max: 2, step: 0.05, hint: '同一扇叶命中后在该窗口内不再结算伤害与命中效果，扇叶之间互不共享' },
       { code: 'knockback_cd', label: '击退按目标冷却(秒)', kind: 'duration', default: 0.3, min: 0, max: 5, step: 0.05, hint: '仅环绕扇叶命中触发击退；同一目标在该窗口内只结算一次物理位移，与单扇叶命中豁免独立' },
@@ -82,6 +82,8 @@ export const JOURNEY_BATTLE_PARAM_GROUPS: BattleParamGroupDef[] = [
       { code: 'qiankun_base', label: '乾坤·命中护盾基数', kind: 'number', default: 20, min: 0, max: 500, step: 5, hint: '1 级命中获盾点数；每级增量在武器维度槽 qiankun 行的 value_per_level 配置，总上限=最大生命' },
       { code: 'poison_base', label: '淬毒·基础毒伤比例', kind: 'percent', default: 0.05, min: 0, max: 1, step: 0.005, hint: '1 级每秒毒伤=伤害基础值（武器伤害+等级攻击+角色基础攻击）×该比例；每级增量在武器维度槽 poison 行配置；真实伤害、不可叠加、二次命中重置时长' },
       { code: 'poison_sec', label: '淬毒·持续秒数', kind: 'duration', default: 5, min: 0.5, max: 30, step: 0.5, hint: '同一目标单次中毒持续时长；二次命中按该时长重置' },
+      { code: 'supersonic_step_px', label: '超音速·每档移速(px/s)', kind: 'number', default: 30, min: 1, max: 1000, step: 5, hint: '静态移速超出基础移速多少 px/s 计一档；静态移速=基础移速×移速乘区，不含减速/定身' },
+      { code: 'supersonic_tier_cap', label: '超音速·档数上限', kind: 'number', default: 10, min: 0, max: 100, step: 1, hint: '超出基准可计的档数上限；每级增伤在「武器维度槽」超音速行的 value_per_level 配置，该槽自身不加移速' },
     ],
   },
   {
@@ -320,6 +322,12 @@ export const JOURNEY_BATTLE_PARAM_SUBGROUPS: Record<string, BattleParamSubGroupD
     { code: 'sustain', label: '回元与护体', params: ['recovery_period', 'recovery_cap', 'shield_period'] },
     { code: 'control', label: '缚灵', params: ['slow_cap', 'slow_hold_sec'] },
     { code: 'low_hp', label: '嗜血与背水', params: ['bloodlust_min_hp_ratio', 'desperation_min_hp_ratio'] },
+    {
+      code: 'supersonic',
+      label: '超音速',
+      intro: '静态移速超出基础移速后按档距折算档数，乘槽等级增伤；该槽自身不加移速，取数不含减速/定身。每级增伤在「武器维度槽」超音速行配置。',
+      params: ['supersonic_step_px', 'supersonic_tier_cap'],
+    },
     { code: 'hit_slots', label: '乾坤与淬毒', params: ['qiankun_base', 'poison_base', 'poison_sec'] },
   ],
   spawn: [
