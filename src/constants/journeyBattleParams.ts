@@ -87,7 +87,7 @@ export const JOURNEY_BATTLE_PARAM_GROUPS: BattleParamGroupDef[] = [
   {
     code: 'spawn',
     label: '刷怪生态',
-    intro: '每日/无尽全场存活上限与关卡局部刷怪门控、波次关精英供给（循环层混入与精英波复刷）、无波次关兜底刷怪节奏与妖王据点守卫布置。有波次配置时波次优先。',
+    intro: '每日/无尽全场存活上限与关卡全图铺怪分流、波次关精英供给（循环层混入与精英波复刷）、无波次关兜底刷怪节奏与妖王据点守卫布置。有波次配置时波次优先。',
     params: [
       { code: 'interval_base', label: '兜底刷怪间隔基准(秒)', kind: 'duration', default: 0.8, min: 0.1, max: 5, step: 0.05 },
       { code: 'interval_tier', label: '密度档间隔缩减', kind: 'number', default: 0.1, min: 0, max: 1, step: 0.01 },
@@ -99,10 +99,11 @@ export const JOURNEY_BATTLE_PARAM_GROUPS: BattleParamGroupDef[] = [
       { code: 'boss_guard_count', label: '妖王据点守卫只数', kind: 'integer', default: 10, min: 0, max: 60, step: 1 },
       { code: 'boss_guard_ring_min', label: '守卫环带内径(px)', kind: 'number', default: 120, min: 20, max: 1000, step: 10 },
       { code: 'boss_guard_ring_span', label: '守卫环带宽度(px)', kind: 'number', default: 140, min: 20, max: 1000, step: 10 },
-      { code: 'story_monster_cap', label: '关卡活跃怪熔断值', kind: 'integer', default: 320, min: 10, max: 500, step: 10, hint: '仅关卡模式的周边活跃怪熔断值，不参与常规停刷；常规刷怪由「玩家附近刷怪上限」控制，低于该值时熔断提前触发' },
+      { code: 'story_monster_cap', label: '关卡同屏怪基准上限', kind: 'integer', default: 320, min: 10, max: 500, step: 10, hint: '以首关地图为基准的全场存活上限；实际按地图面积放大并设封顶，让各关怪物密度接近首关' },
       { code: 'daily_monster_cap', label: '每日游历同屏怪上限', kind: 'integer', default: 120, min: 10, max: 500, step: 10, hint: '每日游历地图固定，进图即可结算，沿用原全局上限口径' },
       { code: 'endless_monster_cap', label: '无尽妖潮同屏怪上限', kind: 'integer', default: 120, min: 10, max: 500, step: 10, hint: '无尽妖潮全图均匀铺怪，沿用原全局上限口径' },
-      { code: 'local_spawn_cap', label: '玩家附近刷怪上限', kind: 'integer', default: 140, min: 10, max: 300, step: 10, hint: '仅关卡模式生效：玩家附近活跃怪达到该数即停刷，沿途冻结怪不再占当前位置额度' },
+      { code: 'story_far_spawn_ratio', label: '关卡全图落点比例', kind: 'percent', default: 0.6, min: 0, max: 1, step: 0.05, hint: '关卡刷怪落点落在全图各处的比例；0=全部落玩家周边，1=全部全图均匀。比例过低会重现脚下与妖穴堆怪' },
+      { code: 'local_spawn_cap', label: '玩家附近刷怪上限', kind: 'integer', default: 140, min: 10, max: 300, step: 10, hint: '仅关卡生效：计数半径内非妖王怪达到该数时，后续刷怪强制落全图远处，不再往脚下堆' },
       { code: 'local_spawn_radius', label: '局部计数半径(px)', kind: 'number', default: 1400, min: 400, max: 3000, step: 100, hint: '关卡局部计数半径，与离屏冻结距离对齐；半径内非妖王怪计入附近上限' },
     ],
   },
@@ -323,6 +324,18 @@ export const JOURNEY_BATTLE_PARAM_SUBGROUPS: Record<string, BattleParamSubGroupD
   ],
   spawn: [
     { code: 'cadence', label: '兜底刷怪节奏', params: ['interval_base', 'interval_tier', 'interval_minute', 'interval_min', 'batch_minutes'] },
+    {
+      code: 'elite',
+      label: '精英供给',
+      intro: '循环层按概率混入精英；时间轴精英波按周期复刷，周期填 0 视为该波已完成。',
+      params: ['loop_elite_ratio', 'elite_wave_repeat_sec'],
+    },
+    {
+      code: 'cap',
+      label: '刷怪上限与门控',
+      intro: '每日/无尽按全场存活数停刷；关卡上限随地图边长放大、全图铺怪，玩家附近满时改落远处而非停刷。',
+      params: ['story_monster_cap', 'daily_monster_cap', 'endless_monster_cap', 'story_far_spawn_ratio', 'local_spawn_cap', 'local_spawn_radius'],
+    },
     { code: 'guard', label: '妖王据点守卫', params: ['boss_guard_count', 'boss_guard_ring_min', 'boss_guard_ring_span'] },
   ],
   monster: [
