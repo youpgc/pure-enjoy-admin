@@ -162,17 +162,24 @@ const JourneyCrudTab: React.FC<JourneyCrudTabProps> = ({ schema, lookups, locked
     } catch {
       return
     }
+    // 多选选项字段：表单值为数组，落库仍写逗号分隔文本，列类型不变
+    const payload: Record<string, any> = { ...values }
+    for (const f of schema.fields) {
+      if (f.type !== 'multiSelect') continue
+      const selected = Array.isArray(values[f.name]) ? values[f.name] : []
+      payload[f.name] = selected.map((v: unknown) => String(v)).join(',')
+    }
     try {
       setSaving(true)
       if (editing) {
-        const result = await schema.service.update(editing.id, values)
+        const result = await schema.service.update(editing.id, payload)
         if (!result.success) {
           handleApiError(result.errorMessage, `JourneyConfig-${schema.label}-更新`)
           return
         }
         message.success('更新成功')
       } else {
-        const result = await schema.service.create(values)
+        const result = await schema.service.create(payload)
         if (!result.success) {
           handleApiError(result.errorMessage, `JourneyConfig-${schema.label}-创建`)
           return
@@ -191,11 +198,25 @@ const JourneyCrudTab: React.FC<JourneyCrudTabProps> = ({ schema, lookups, locked
   }
 
   const formInitialValues = (): Record<string, any> => {
-    if (editing) return { ...editing }
-    const base: Record<string, any> = {}
+    const base: Record<string, any> = { ...(editing ?? {}) }
+    if (editing) {
+      for (const f of schema.fields) {
+        if (f.type !== 'multiSelect') continue
+        // 回填时把库里的编码映射回选项原始值（可能是 number），避免数字选项回显丢失
+        const codes = String(editing[f.name] ?? '').split(/[,，|]/)
+          .map((s) => s.trim()).filter(Boolean)
+        const optionList = f.optionsFrom ? lookups[f.optionsFrom] : (f.options ?? [])
+        base[f.name] = codes.map((code) => {
+          const hit = optionList.find((o) => String(o.value) === code)
+          return hit ? hit.value : code
+        })
+      }
+      return base
+    }
     for (const f of schema.fields) {
       if (f.type === 'switch') base[f.name] = f.defaultValue ?? false
       if (f.type === 'number') base[f.name] = f.min ?? 0
+      if (f.type === 'multiSelect') base[f.name] = []
     }
     // level-scoped 表：新增时预填当前过滤的关卡（抽屉锁定场景同样预填）
     const lockedActive = lockedFilterValue !== undefined && lockedFilterValue !== ''
@@ -233,6 +254,17 @@ const JourneyCrudTab: React.FC<JourneyCrudTabProps> = ({ schema, lookups, locked
               f.optionsFrom ? lookups[f.optionsFrom] : f.options ?? []
             }
             placeholder={f.placeholder}
+          />
+        )
+      case 'multiSelect':
+        return (
+          <Select
+            mode="multiple"
+            showSearch
+            optionFilterProp="label"
+            maxTagCount="responsive"
+            options={f.optionsFrom ? lookups[f.optionsFrom] : f.options ?? []}
+            placeholder={f.placeholder ?? '请选择'}
           />
         )
       case 'switch':
@@ -375,7 +407,18 @@ const JourneyCrudTab: React.FC<JourneyCrudTabProps> = ({ schema, lookups, locked
                 key={f.name}
                 name={f.name}
                 label={f.label}
-                rules={f.required ? [{ required: true, message: `请填写${f.label}` }] : undefined}
+                rules={[
+                  ...(f.required && !f.validate ? [{ required: true, message: `请填写${f.label}` }] : []),
+                  ...(f.validate
+                    ? [{
+                        validator: (_: unknown, value: unknown) => {
+                          const message = f.validate!(value)
+                          if (message) return Promise.reject(new Error(message))
+                          return Promise.resolve()
+                        },
+                      }]
+                    : []),
+                ]}
               >
                 {renderField(f)}
               </Form.Item>

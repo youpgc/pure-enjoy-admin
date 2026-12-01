@@ -32,6 +32,7 @@ import {
   journeyTalentBranchService,
   journeyGlobalsService,
   journeyWeaponSlotService,
+  journeySlotExclusiveGroupService,
   journeyUpgradeCardService,
 } from '../../services/gameService'
 import type { JourneyFieldDef, JourneyTabSchema } from './journeyTabSchema'
@@ -333,6 +334,30 @@ const weaponSlotFields: JourneyFieldDef[] = [
   { name: 'sort_order', label: '排序', type: 'number', min: 0, width: 80 },
 ]
 
+// ---- 维度槽互斥组（三选一卡池过滤）----
+const slotExclusiveGroupFields: JourneyFieldDef[] = [
+  { name: 'code', label: '组编码', type: 'text', required: true, width: 140, placeholder: '如 move_speed_amp' },
+  { name: 'name', label: '组名称', type: 'text', required: true, width: 130, placeholder: '如 移速增伤路线' },
+  {
+    name: 'slot_codes', label: '互斥成员', type: 'multiSelect', required: true, width: 300,
+    options: opts(JOURNEY_SLOT_CODE_MAP),
+    placeholder: '勾选同组互斥的维度槽（至少两个）',
+    validate: (value) => {
+      const codes = Array.isArray(value)
+        ? value.map((v) => String(v)).filter(Boolean)
+        : String(value ?? '').split(/[,，|]/).map((s) => s.trim()).filter(Boolean)
+      if (codes.length < 2) return '至少选择两个互斥成员'
+      if (new Set(codes).size !== codes.length) return '互斥成员不可重复'
+      const invalid = codes.filter((c) => !Object.prototype.hasOwnProperty.call(JOURNEY_SLOT_CODE_MAP, c))
+      if (invalid.length) return `未知维度编码：${invalid.join('、')}`
+      return null
+    },
+  },
+  { name: 'sort_order', label: '排序', type: 'number', min: 0, width: 80 },
+  { name: 'enabled', label: '启用', type: 'switch', defaultValue: true, width: 80 },
+  { name: 'remark', label: '备注', type: 'textarea', hideInTable: true },
+]
+
 // ---- 基础值成长卡（三选一五张常驻成长项）----
 const upgradeCardFields: JourneyFieldDef[] = [
   {
@@ -462,6 +487,11 @@ export const JOURNEY_TAB_SCHEMAS: JourneyTabSchema[] = [
     iconPrefix: 'icon_slot',
     filters: [{ field: 'name', kind: 'text', placeholder: '按维度名称筛选' }, { field: 'code', kind: 'text', placeholder: '按维度编码筛选' }],
     intro: '6 主动槽=维度槽口径：初始武器占 1 特效槽，空槽由三选一「习得」卡填入新维度；每级效果与等级上限（max_level）后台可调。1 级初始值（base_value）与每级数值（value_per_level）独立配置，数值=初始值+每级值×(等级−1)；初始值填 0=回落原 1 级基准（线性槽取每级值、汲取/穿刺/处决/乾坤/淬毒取对应战斗参数基数），不填不改线上行为；调整初始值后请同步修改每级效果文案（习得卡直接展示该文案）。触发周期(period_sec)仅回元/护体等周期槽填写，0=回落「武器与汲取穿刺」战斗参数。处决槽每级增量填 value_per_level（如 0.0175=1.75%），普通怪血线上下限/妖王绝对血线在「战斗参数 → 处决」配置。嗜血/背水一战每缺失 10% 血量升 1 档，满血为基础档，最低血量阈值在「战斗参数 → 嗜血与背水」配置；乾坤/淬毒的基数、比例与持续时长在「战斗参数 → 乾坤与淬毒」配置，每级增量填本表 value_per_level。',
+  },
+  {
+    key: 'slot_exclusive_groups', label: '维度槽互斥', service: journeySlotExclusiveGroupService, fields: slotExclusiveGroupFields,
+    filters: [{ field: 'name', kind: 'text', placeholder: '按组名称筛选' }, { field: 'code', kind: 'text', placeholder: '按组编码筛选' }],
+    intro: '同组维度槽只能习得其一：持有组内任一槽后，其他成员不再进入三选一习得候选，同轮抽卡也只保留组内一张；已持有槽自身的升级不受影响。成员从「武器维度槽」字典勾选（至少两个），保存时按编码写回同一列、列表展示中文名称；停用的组不参与过滤，整表清空等于关闭全部互斥。配置按页缓存，修改后需重启应用重新拉取配置才生效。当前预置组「移速增伤路线」= supersonic(超音速)/burden(负重)，两条路线方向相反；其他槽为可叠加或已按实际扣减折算的对冲关系，不设硬互斥。',
   },
   {
     key: 'upgrade_cards', label: '基础值成长卡', service: journeyUpgradeCardService, fields: upgradeCardFields,

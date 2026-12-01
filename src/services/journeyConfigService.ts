@@ -532,6 +532,26 @@ class JourneyWeaponSlotService extends BaseService<DbJourneyWeaponSlot> {
     })
   }
 }
+
+// 维度槽互斥组行。表结构以 journey_slot_exclusive_groups 建表 SQL 为准，
+// 生成类型尚未随新表刷新，此处按 DDL 本地声明，不臆测 database.ts。
+export interface DbJourneySlotExclusiveGroup {
+  id: string
+  code: string
+  name: string
+  slot_codes: string
+  sort_order: number
+  enabled: boolean
+  remark: string | null
+}
+
+class JourneySlotExclusiveGroupService extends BaseService<DbJourneySlotExclusiveGroup> {
+  constructor() {
+    super('journey_slot_exclusive_groups', {
+      defaultOrder: { column: 'sort_order', ascending: true },
+    })
+  }
+}
 // 基础值成长卡（三选一五张常驻成长项：名称/数值/权重/入池后台可配）
 class JourneyUpgradeCardService extends BaseService<DbJourneyUpgradeCard> {
   constructor() {
@@ -579,4 +599,5 @@ export const journeyTalentBranchService = new JourneyTalentBranchService()
 export const journeyProgressService = new JourneyProgressService()
 export const journeyGlobalsService = new JourneyGlobalsService()
 export const journeyWeaponSlotService = new JourneyWeaponSlotService()
+export const journeySlotExclusiveGroupService = new JourneySlotExclusiveGroupService()
 export const journeyUpgradeCardService = new JourneyUpgradeCardService()

@@ -85,6 +85,7 @@ export const JOURNEY_BATTLE_PARAM_GROUPS: BattleParamGroupDef[] = [
       { code: 'supersonic_step_px', label: '超音速·每档移速(px/s)', kind: 'number', default: 30, min: 1, max: 1000, step: 5, hint: '静态移速超出基础移速多少 px/s 计一档；静态移速=基础移速×移速乘区，不含减速/定身' },
       { code: 'supersonic_tier_cap', label: '超音速·档数上限', kind: 'number', default: 10, min: 0, max: 100, step: 1, hint: '超出基准可计的档数上限；每级增伤在「武器维度槽」超音速行的 value_per_level 配置，该槽自身不加移速' },
       { code: 'heavy_strike_spin_floor', label: '重击·转速乘区下限', kind: 'percent', default: 0.55, min: 0, max: 1, step: 0.05, hint: '重击扣减后的环绕转速乘区不低于该值；每级降速 5%，每级增伤在「武器维度槽」重击行的 value_per_level 配置' },
+      { code: 'burden_move_speed_floor', label: '负重·移速乘区下限', kind: 'percent', default: 0.35, min: 0, max: 1, step: 0.05, hint: '负重扣减后的移速乘区不低于该值，保留 35% 基础移速仍可走位；每级降速 5%，每级增伤在「武器维度槽」负重行的 value_per_level 配置；与超音速机制相反、选卡池互斥' },
     ],
   },
   {
@@ -334,6 +335,12 @@ export const JOURNEY_BATTLE_PARAM_SUBGROUPS: Record<string, BattleParamSubGroupD
       label: '重击',
       intro: '按槽等级扣减环绕转速乘区，扣减后不低于下限；每级降速固定 5%，每级增伤在「武器维度槽」重击行的 value_per_level 配置。',
       params: ['heavy_strike_spin_floor'],
+    },
+    {
+      code: 'burden',
+      label: '负重',
+      intro: '按槽等级扣减移速乘区，扣减后不低于下限；每级降速固定 5%，每级增伤在「武器维度槽」负重行的 value_per_level 配置。与超音速机制相反，选卡池内同组只能习得其一。',
+      params: ['burden_move_speed_floor'],
     },
     { code: 'hit_slots', label: '乾坤与淬毒', params: ['qiankun_base', 'poison_base', 'poison_sec'] },
   ],

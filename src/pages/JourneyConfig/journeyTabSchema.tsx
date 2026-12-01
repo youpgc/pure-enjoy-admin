@@ -1,4 +1,4 @@
-import { Tag } from 'antd'
+import { Space, Tag } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import type { BaseService } from '../../utils/apiClient'
 
@@ -10,9 +10,10 @@ export interface JourneyFieldDef {
   /// 列名（与 journey_* 表 DDL 一致）
   name: string
   label: string
-  type: 'text' | 'number' | 'select' | 'switch' | 'textarea'
-  /// type=select：固定枚举选项（与 constants/game.ts 的 JOURNEY_*_MAP 同源取值）。
+  type: 'text' | 'number' | 'select' | 'multiSelect' | 'switch' | 'textarea'
+  /// type=select / multiSelect：固定枚举选项（与 constants/game.ts 的 JOURNEY_*_MAP 同源取值）。
   /// value 支持数字：integer 列（如境界档位 tier）用数字 value 避免写库类型不匹配与回显错位。
+  /// type=multiSelect：表单值为选项数组，落库按逗号分隔文本写回同一列（列类型不变）。
   options?: { value: string | number; label: string }[]
   /// type=select：外键下拉（从 index.tsx 预载的查找表取选项）
   optionsFrom?: keyof JourneyLookups
@@ -23,6 +24,8 @@ export interface JourneyFieldDef {
   max?: number
   step?: number
   placeholder?: string
+  /// 字段级校验：返回错误文案表示不通过，null 表示通过；仅声明该字段的表单生效。
+  validate?: (value: unknown) => string | null
   /// 表格中隐藏（仅表单可见，如超长描述）
   hideInTable?: boolean
   /// 表单中隐藏（只读展示列）
@@ -155,6 +158,18 @@ export function columnsFromSchema(
         if (v === null || v === undefined || v === '') return '-'
         if (f.type === 'switch') {
           return v ? '✅' : '—'
+        }
+        if (f.type === 'multiSelect') {
+          const codes = String(v).split(/[,，|]/).map((s) => s.trim()).filter(Boolean)
+          return (
+            <Space size={4} wrap>
+              {codes.map((code) => {
+                const optionList = f.optionsFrom ? lookups[f.optionsFrom] : f.options ?? []
+                const hit = optionList.find((o) => String(o.value) === code)
+                return <Tag key={code} color="blue">{hit?.label ?? code}</Tag>
+              })}
+            </Space>
+          )
         }
         if (f.enumMap) {
           const info = f.enumMap[String(v)] ?? { color: 'default', label: String(v) }

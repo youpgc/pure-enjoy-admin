@@ -114,6 +114,7 @@ export const JOURNEY_SLOT_CODE_MAP: Record<string, { color: string; label: strin
   desperation: { color: 'volcano', label: '背水一战(低血增伤)' },
   supersonic: { color: 'cyan', label: '超音速(移速增伤)' },
   heavy_strike: { color: 'volcano', label: '重击(降速增伤)' },
+  burden: { color: 'geekblue', label: '负重(降速增伤)' },
   qiankun: { color: 'geekblue', label: '乾坤(命中获盾)' },
   poison: { color: 'green', label: '淬毒(命中中毒)' },
 }
