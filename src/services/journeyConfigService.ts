@@ -214,6 +214,13 @@ class JourneyPhantomStageService extends BaseService<DbJourneyPhantomStage> {
   constructor() {
     super('journey_phantom_stages', { defaultOrder: { column: 'sort_order', ascending: true } })
   }
+
+  /// 目标时长不参与幻影配置编辑，新增时由数据库默认值填充。
+  async create(
+    data: Omit<DbJourneyPhantomStage, 'id' | 'created_at' | 'duration_target_sec'>,
+  ): Promise<ApiResponse<DbJourneyPhantomStage>> {
+    return super.create(data as Omit<DbJourneyPhantomStage, 'id' | 'created_at'>)
+  }
 }
 
 // J16. 无尽妖潮波次（独立表单；wave_no 1..99，boss_count>0 即妖王波，妖王种类引擎随机）

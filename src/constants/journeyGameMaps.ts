@@ -33,7 +33,7 @@ export const JOURNEY_PHANTOM_NAME_MAP: Record<string, string> = {
   pansi_dawang: '盘丝大王',
   bai_xiang_jing: '白象精',
   qing_shi_jing: '青狮精',
-  guanyin: '观音菩萨',
+  guanyin: '南海观世音菩萨',
   nezha: '哪吒',
   diyu_guwang: '地府鬼王',
   taishang_laojun: '太上老君',
