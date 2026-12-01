@@ -170,8 +170,9 @@ const weaponFields: JourneyFieldDef[] = [
   { name: 'pierce', label: '穿透数', type: 'number', min: 0, hideInTable: true },
   { name: 'aoe_radius', label: 'AOE 半径', type: 'number', min: 0, hideInTable: true },
   { name: 'heal_fixed', label: '固定回血(已停用)', type: 'number', min: 0, width: 95, hideInTable: true },
-  { name: 'attr_key', label: '属性键(被动)', type: 'text', width: 110 },
-  { name: 'attr_value', label: '属性值(被动)', type: 'number', step: 0.01, hideInTable: true },
+  // attr_key/attr_value 已停用：客户端法宝模型与引擎均不解析这两列，被动数值统一走武器参数表；保留字段便于数据回滚。
+  { name: 'attr_key', label: '属性键(已停用)', type: 'text', hideInTable: true },
+  { name: 'attr_value', label: '属性值(已停用)', type: 'number', step: 0.01, hideInTable: true },
   { name: 'sprite_key', label: '资源键', type: 'text', hideInTable: true },
 ]
 
@@ -426,7 +427,7 @@ export const JOURNEY_TAB_SCHEMAS: JourneyTabSchema[] = [
     key: 'weapons', label: '法宝', service: journeyWeaponService, fields: weaponFields,
     iconPrefix: 'weapon',
     filters: [{ field: 'name', kind: 'text', placeholder: '按法宝名称筛选' }, { field: 'category', kind: 'static', options: opts(JOURNEY_WEAPON_CATEGORY_MAP), placeholder: '全部分类' }],
-    intro: '三分类合一表：主动法宝填攻击形态与伤害；被动加持填 attr_key/attr_value；特效触发类只走三选一。base_damage 与初始环绕参数（转速/内缘/臂长/臂宽/特效槽）在「法宝分级」页签未配置该法宝分级时生效，分级表优先。',
+    intro: '三分类合一表：主动法宝填攻击形态与伤害；被动加持数值统一在「法宝参数」页签配置；特效触发类只走三选一。base_damage 与初始环绕参数（转速/内缘/臂长/臂宽/特效槽）在「法宝分级」页签未配置该法宝分级时生效，分级表优先。',
   },
   {
     key: 'weapon_levels', label: '法宝分级', service: journeyWeaponLevelService, fields: weaponLevelFields,

@@ -15,6 +15,7 @@ import type {
   DbJourneyPickup,
   DbJourneyDrop,
   DbJourneyDailyMap,
+  DbJourneyPhantomStage,
   DbJourneyEndlessWave,
   DbJourneyWeaponParam,
   DbJourneyMonsterParam,
@@ -83,7 +84,7 @@ class JourneyMonsterService extends BaseService<DbJourneyMonster> {
   }
 }
 
-// J7. 法宝主表（三分类合一；被动加持=category passive + attr_key/value）
+// J7. 法宝主表（三分类合一；被动加持数值在法宝参数页签配置，attr_key/value 已停用）
 class JourneyWeaponService extends BaseService<DbJourneyWeapon> {
   constructor() {
     super('journey_weapons', { defaultOrder: { column: 'code', ascending: true } })
@@ -205,6 +206,13 @@ class JourneyRelicUnlockService extends BaseService<DbJourneyRelicUnlock> {
 class JourneyDailyMapService extends BaseService<DbJourneyDailyMap> {
   constructor() {
     super('journey_daily_maps', { defaultOrder: { column: 'sort', ascending: true } })
+  }
+}
+
+// J15a. 试炼幻影场次（一行一场，tier 决定解锁顺序）
+class JourneyPhantomStageService extends BaseService<DbJourneyPhantomStage> {
+  constructor() {
+    super('journey_phantom_stages', { defaultOrder: { column: 'sort_order', ascending: true } })
   }
 }
 
@@ -586,6 +594,7 @@ export const journeyRealmTitleService = new JourneyRealmTitleService()
 export const journeyRelicUnlockService = new JourneyRelicUnlockService()
 export const journeyUnlockEntryService = new JourneyUnlockEntryService()
 export const journeyDailyMapService = new JourneyDailyMapService()
+export const journeyPhantomStageService = new JourneyPhantomStageService()
 export const journeyEndlessWaveService = new JourneyEndlessWaveService()
 export const journeyWeaponParamService = new JourneyWeaponParamService()
 export const journeyMonsterParamService = new JourneyMonsterParamService()

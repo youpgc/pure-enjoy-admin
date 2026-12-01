@@ -24,6 +24,21 @@ export const JOURNEY_LEVEL_KIND_MAP: Record<string, { color: string; label: stri
   final: { color: 'gold', label: '终章' },
 }
 
+// 试炼幻影对手（journey_phantom_stages.phantom_code）
+export const JOURNEY_PHANTOM_NAME_MAP: Record<string, string> = {
+  zhenyuanzi: '镇元子',
+  erlang_shen: '二郎神',
+  tieshan_gongzhu: '铁扇公主',
+  rulai: '如来佛祖',
+  pansi_dawang: '盘丝大王',
+  bai_xiang_jing: '白象精',
+  qing_shi_jing: '青狮精',
+  guanyin: '观音菩萨',
+  nezha: '哪吒',
+  diyu_guwang: '地府鬼王',
+  taishang_laojun: '太上老君',
+}
+
 // 怪物 AI 档（journey_monsters.ai_tier）
 export const JOURNEY_AI_TIER_MAP: Record<string, { color: string; label: string }> = {
   normal: { color: 'default', label: '普通' },
@@ -121,11 +136,11 @@ export const JOURNEY_SLOT_CODE_MAP: Record<string, { color: string; label: strin
 
 // 妖王能力（journey_monsters.ability_key，西游记背景扩展；空=无特殊能力）
 export const JOURNEY_BOSS_ABILITY_MAP: Record<string, { color: string; label: string }> = {
-  unmovable: { color: 'orange', label: '不动如山·抗击退高护甲' },
+  unmovable: { color: 'orange', label: '法天象地·血线强化' },
   swift_wind: { color: 'cyan', label: '三昧神风·高移速阵风' },
-  roc_speed: { color: 'geekblue', label: '金翅迅影·极速冲撞' },
+  roc_speed: { color: 'geekblue', label: '阴阳二气瓶·禁锢定身' },
   samadhi_fire: { color: 'volcano', label: '三昧真火·火圈AOE' },
-  bone_split: { color: 'purple', label: '分魂化形·分裂妖卫' },
+  bone_split: { color: 'purple', label: '白骨三变·护罩致幻' },
   gourd_pull: { color: 'magenta', label: '紫金摄魂·拉拽玩家' },
   iron_horn: { color: 'gold', label: '金刚琢护体·受击减伤' },
   spider_web: { color: 'blue', label: '金光缚身·定身玩家' },

@@ -21,6 +21,7 @@ import JourneyEndlessEditor from '../GameLevels/JourneyEndlessEditor'
 import JourneyLevelAttrsTab from './JourneyLevelAttrsTab'
 import JourneyLevelScopedTab from './JourneyLevelScopedTab'
 import JourneyDailyMapTab from './JourneyDailyMapTab'
+import JourneyPhantomStageTab from './JourneyPhantomStageTab'
 import { JOURNEY_TAB_SCHEMAS } from './journeySchemas'
 import { JOURNEY_BATTLE_PARAM_GROUPS } from '../../constants/journeyBattleParams'
 import type { JourneyLookups, JourneyTabSchema } from './journeyTabSchema'
@@ -30,7 +31,7 @@ import common from '../../styles/common.module.css'
 type SecondaryTab = {
   key: string
   label: string
-  kind: 'crud' | 'globals' | 'params' | 'abilities' | 'levelAttrs' | 'dailyMaps' | 'levelScoped' | 'endless'
+  kind: 'crud' | 'globals' | 'params' | 'abilities' | 'levelAttrs' | 'dailyMaps' | 'levelScoped' | 'endless' | 'phantomStages'
   schema?: JourneyTabSchema
   groupCode?: string
 }
@@ -109,6 +110,7 @@ const PRIMARY_TABS: PrimaryTab[] = [
       { key: 'daily_maps', label: '游历地图', kind: 'dailyMaps' },
       { key: 'level_scoped', label: '关卡细节', kind: 'levelScoped' },
       { key: 'endless', label: '无尽妖潮', kind: 'endless' },
+      { key: 'phantom_stages', label: '试炼幻影', kind: 'phantomStages' },
     ],
   },
   {
@@ -226,6 +228,8 @@ const JourneyConfig: React.FC = () => {
         return <JourneyLevelScopedTab lookups={lookups} />
       case 'endless':
         return <JourneyEndlessEditor />
+      case 'phantomStages':
+        return <JourneyPhantomStageTab lookups={lookups} />
       case 'crud':
       default:
         return child.schema ? (

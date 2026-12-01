@@ -2748,6 +2748,32 @@ export interface DbJourneyDailyMap {
   monster_pool?: string | null
 }
 
+export interface DbJourneyPhantomStage {
+  id: string
+  code: string
+  name: string
+  description: string | null
+  tier: number
+  phantom_code: string
+  enabled: boolean | null
+  monster_pool: string | null
+  guard_count: number | null
+  guard_elite_count: number | null
+  guard_recall_count: number | null
+  guard_recall_size: number | null
+  guard_recall_cd_sec: number | null
+  attr_boost_pct: number | null
+  slot_pick_count: number | null
+  weapon_pick_count: number | null
+  difficulty: number | null
+  buff_mult: number | null
+  reward_merit: number | null
+  reward_talent: number | null
+  achievement_code: string | null
+  duration_target_sec: number | null
+  sort_order: number | null
+}
+
 export interface DbJourneyEndlessWave {
   id: string
   wave_no: number
