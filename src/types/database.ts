@@ -2764,6 +2764,8 @@ export interface DbJourneyPhantomStage {
   guard_recall_cd_sec: number | null
   attr_boost_pct: number | null
   slot_pick_count: number | null
+  slot_card_count: number | null
+  base_card_count: number | null
   weapon_pick_count: number | null
   difficulty: number | null
   buff_mult: number | null

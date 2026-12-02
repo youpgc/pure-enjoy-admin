@@ -17,7 +17,7 @@ import common from '../../styles/common.module.css'
 
 const { Text } = Typography
 
-/// 试炼幻影场次列表：按开放顺序展示，可编辑每场配置。
+/// 幻影试炼场次列表：按开放顺序展示，可编辑每场配置。
 const JourneyPhantomStageTab: React.FC<{ lookups: JourneyLookups }> = ({ lookups }) => {
   const mountedRef = useMounted()
   const { hasPermission } = usePermission()
@@ -77,7 +77,7 @@ const JourneyPhantomStageTab: React.FC<{ lookups: JourneyLookups }> = ({ lookups
         handleApiError(res.errorMessage, 'JourneyPhantomStage-保存')
         return
       }
-      message.success('试炼幻影已保存')
+      message.success('幻影试炼已保存')
       closeModal()
       load()
     } catch (error) {
@@ -93,7 +93,7 @@ const JourneyPhantomStageTab: React.FC<{ lookups: JourneyLookups }> = ({ lookups
         type="info"
         showIcon
         className={common.mb16}
-        message="试炼幻影 · 场次编排"
+        message="幻影试炼 · 场次编排"
         description="一行一场，开放顺序 1~11 决定每天解锁顺序；不选护卫怪物时随机安排。"
       />
       <Card>

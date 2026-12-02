@@ -209,7 +209,7 @@ class JourneyDailyMapService extends BaseService<DbJourneyDailyMap> {
   }
 }
 
-// J15a. 试炼幻影场次（一行一场，tier 决定解锁顺序）
+// J15a. 幻影试炼场次（一行一场，tier 决定解锁顺序）
 class JourneyPhantomStageService extends BaseService<DbJourneyPhantomStage> {
   constructor() {
     super('journey_phantom_stages', { defaultOrder: { column: 'sort_order', ascending: true } })

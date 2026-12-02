@@ -61,6 +61,8 @@ const JourneyPhantomStageFormModal: React.FC<Props> = ({
       guard_recall_cd_sec: editing?.guard_recall_cd_sec ?? 0,
       attr_boost_pct: editing?.attr_boost_pct ?? 0,
       slot_pick_count: editing?.slot_pick_count ?? 0,
+      slot_card_count: editing?.slot_card_count ?? 0,
+      base_card_count: editing?.base_card_count ?? 0,
       weapon_pick_count: editing?.weapon_pick_count ?? 0,
       difficulty: editing?.difficulty ?? 1,
       buff_mult: editing?.buff_mult ?? 1,
@@ -93,6 +95,8 @@ const JourneyPhantomStageFormModal: React.FC<Props> = ({
       guard_recall_cd_sec: values.guard_recall_cd_sec ?? 0,
       attr_boost_pct: values.attr_boost_pct ?? 0,
       slot_pick_count: values.slot_pick_count ?? 0,
+      slot_card_count: values.slot_card_count ?? 0,
+      base_card_count: values.base_card_count ?? 0,
       weapon_pick_count: values.weapon_pick_count ?? 0,
       difficulty: values.difficulty ?? 1,
       buff_mult: values.buff_mult ?? 1,
@@ -209,8 +213,30 @@ const JourneyPhantomStageFormModal: React.FC<Props> = ({
             </Form.Item>
           </Col>
           <Col span={12}>
-            <Form.Item name="slot_pick_count" label="进场可选槽位数">
+            <Form.Item
+              name="slot_card_count"
+              label="槽位选卡次数"
+              tooltip="玩家可分配到维度槽的总等级数，每级消耗一次；各槽等级合计不能超过此值。"
+            >
               <InputNumber min={0} className={common.fullWidth} />
+            </Form.Item>
+          </Col>
+          <Col span={12}>
+            <Form.Item
+              name="base_card_count"
+              label="基础属性选卡次数"
+              tooltip="等级对应选卡扣除维度槽与法宝后的余量，玩家在攻击/生命/移速/回复/拾取间自由分配，每张卡消耗一次。"
+            >
+              <InputNumber min={0} className={common.fullWidth} />
+            </Form.Item>
+          </Col>
+          <Col span={12}>
+            <Form.Item
+              name="slot_pick_count"
+              label="最多可选槽位数"
+              tooltip="进场前可选择的维度槽种类上限（武器最多装 6 个槽）。"
+            >
+              <InputNumber min={0} max={6} className={common.fullWidth} />
             </Form.Item>
           </Col>
           <Col span={12}>
@@ -219,8 +245,8 @@ const JourneyPhantomStageFormModal: React.FC<Props> = ({
             </Form.Item>
           </Col>
           <Col span={12}>
-            <Form.Item name="difficulty" label="挑战难度" tooltip="决定进场时的角色等级和槽位等级，难度越高对手也越强；换算系数在「战斗参数 → 试炼幻影」调整。">
-              <InputNumber min={0} step={0.1} className={common.fullWidth} />
+            <Form.Item name="difficulty" label="挑战难度" tooltip="决定进场时的角色等级，难度越高对手也越强；等级换算系数在「战斗参数 → 幻影试炼」调整。槽位等级由玩家用选卡次数自行分配。">
+              <InputNumber min={0} step={1} className={common.fullWidth} />
             </Form.Item>
           </Col>
           <Col span={12}>

@@ -24,7 +24,7 @@ export const JOURNEY_LEVEL_KIND_MAP: Record<string, { color: string; label: stri
   final: { color: 'gold', label: '终章' },
 }
 
-// 试炼幻影对手（journey_phantom_stages.phantom_code）
+// 幻影试炼对手（journey_phantom_stages.phantom_code）
 export const JOURNEY_PHANTOM_NAME_MAP: Record<string, string> = {
   zhenyuanzi: '镇元子',
   erlang_shen: '二郎神',

@@ -110,7 +110,7 @@ const PRIMARY_TABS: PrimaryTab[] = [
       { key: 'daily_maps', label: '游历地图', kind: 'dailyMaps' },
       { key: 'level_scoped', label: '关卡细节', kind: 'levelScoped' },
       { key: 'endless', label: '无尽妖潮', kind: 'endless' },
-      { key: 'phantom_stages', label: '试炼幻影', kind: 'phantomStages' },
+      { key: 'phantom_stages', label: '幻影试炼', kind: 'phantomStages' },
     ],
   },
   {

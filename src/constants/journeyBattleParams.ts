@@ -238,11 +238,10 @@ export const JOURNEY_BATTLE_PARAM_GROUPS: BattleParamGroupDef[] = [
   },
   {
     code: 'phantom',
-    label: '试炼幻影',
+    label: '幻影试炼',
     intro: '进入幻影时的成型等级、场地与妖王降临节奏，以及每轮通关后的强度提升。',
     params: [
       { code: 'level_per_difficulty', label: '等级换算系数', kind: 'number', default: 1, min: 0.1, max: 5, step: 0.1, hint: '进场角色等级=场次挑战难度×该系数，最高不超过角色等级上限。' },
-      { code: 'slot_divisor', label: '槽位等级除数', kind: 'number', default: 8, min: 1, max: 50, step: 1, hint: '进场槽位等级=场次挑战难度÷该系数向上取整，每种槽位最高不超过自身上限。' },
       { code: 'arena_size', label: '场地边长(px)', kind: 'number', default: 1600, min: 800, max: 4000, step: 100, hint: '幻影战斗场地为正方形，边长越小交战越紧凑。' },
       { code: 'boss_start_dist', label: '妖王初始距离(px)', kind: 'number', default: 480, min: 100, max: 2000, step: 20, hint: '妖王落点与玩家出生点的距离。' },
       { code: 'boss_spawn_delay_sec', label: '妖王降临倒计时(秒)', kind: 'duration', default: 10, min: 0, max: 60, step: 1, hint: '进场后的降临倒计时；末段显示降临虚影与读秒，归零后原位落真身。' },
@@ -423,7 +422,7 @@ export const JOURNEY_BATTLE_PARAM_SUBGROUPS: Record<string, BattleParamSubGroupD
     {
       code: 'entry',
       label: '入场成型',
-      params: ['level_per_difficulty', 'slot_divisor', 'arena_size', 'boss_start_dist', 'boss_spawn_delay_sec'],
+      params: ['level_per_difficulty', 'arena_size', 'boss_start_dist', 'boss_spawn_delay_sec'],
     },
     { code: 'cycle', label: '每轮递增', params: ['cycle_buff_gain'] },
   ],
