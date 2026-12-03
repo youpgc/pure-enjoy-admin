@@ -62,6 +62,7 @@ const JourneyGlobalsFormModal: React.FC<JourneyGlobalsFormModalProps> = ({
                 min={field.min}
                 max={field.max}
                 step={field.step}
+                precision={field.precision}
                 placeholder={field.placeholder}
               />
             ) : (

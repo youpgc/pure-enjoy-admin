@@ -23,6 +23,8 @@ export interface JourneyFieldDef {
   min?: number
   max?: number
   step?: number
+  /// type=number：允许的小数位数；整数列设为 0，避免小数输入被数据库取整。
+  precision?: number
   placeholder?: string
   /// 字段级校验：返回错误文案表示不通过，null 表示通过；仅声明该字段的表单生效。
   validate?: (value: unknown) => string | null

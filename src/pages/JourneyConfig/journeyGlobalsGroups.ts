@@ -78,12 +78,13 @@ export const JOURNEY_GLOBALS_GROUPS: JourneyGlobalsGroup[] = [
   {
     key: 'pacing',
     title: '对局节奏',
-    description: '妖王降临、前期发育保护与精英率增长',
+    description: '妖王降临、前期发育保护、精英登场门槛与精英率增长',
     fields: [
       item('boss_spawn_delay_sec', '妖王自开局起延迟降临的秒数'),
       item('boss_respawn_cd_sec', '妖王伏诛后复活的冷却秒数，冷却期罗盘位显示倒计时'),
       item('boss_warn_sec', '妖王降临前的预警提示窗口（秒）'),
       item('early_game_protect_sec', '前期发育保护秒数，期内只刷普通怪'),
+      item('elite_min_lv', '精英登场最低角色等级：达级前所有刷怪路径只出普通怪，妖王不受此门槛限制'),
       item('elite_rate_per_min', '保护期结束后精英率每分钟增量'),
       item('elite_rate_cap', '精英怪占比上限，后期仍保留普通怪比例'),
     ],
@@ -103,7 +104,11 @@ export const JOURNEY_GLOBALS_GROUPS: JourneyGlobalsGroup[] = [
       item('monster_armor_reduction_cap', '怪物侧护甲减伤上限（0~1），高于玩家侧上限'),
       item('monster_lv_k', '普通怪血量随玩家等级成长的系数，0=不随等级成长'),
       item('boss_hp_lv_k', '妖王血量随玩家等级成长的系数，与时间项叠乘，0=不随等级成长'),
-      item('eco_elite_large_hp', '大型精英进池血线：中型精英上限，低于等于该血量者在普通怪退场后登场；取 1600 使换挡窗口即可遭遇高经验精英'),
+      item('eco_elite_in_lv', '精英入池等级：达登场门槛后，低于此等级只出小型精英'),
+      item('eco_elite_mid_hp', '中型精英血线：小型精英上限，高于该值在入池等级后登场'),
+      item('eco_elite_large_hp', '大型精英进池血线：中型精英上限，普通怪退场后登场'),
+      item('eco_common_fade_lv', '普通怪渐退起点等级：超过此等级普通怪占比线性下降'),
+      item('eco_common_out_lv', '普通怪绝迹等级：达到此等级普通怪占比归零，只刷精英；须高于渐退起点'),
     ],
   },
   {
