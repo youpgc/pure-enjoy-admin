@@ -54,7 +54,7 @@ export const JOURNEY_GLOBALS_GROUPS: JourneyGlobalsGroup[] = [
       item('level_hp_per_lv', '每次升级提升的生命上限，同步补足当前生命'),
       item('upgrade_attack', '攻击力成长卡单次提升量'),
       item('attack_upgrade_cap', '攻击卡累计提升上限，达到后该卡不再出现'),
-      item('upgrade_move', '移速成长卡每级加成'),
+      item('upgrade_move', '移速成长卡每级 px/s（结算按基础移速换算乘区）'),
       item('upgrade_hp', '生命上限成长卡每级加成'),
       item('upgrade_regen', '回复/秒成长卡每级加成'),
       item('upgrade_pickup', '拾取范围成长卡每级加成'),

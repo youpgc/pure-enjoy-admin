@@ -251,7 +251,7 @@ export const JOURNEY_BATTLE_PARAM_GROUPS: BattleParamGroupDef[] = [
   {
     code: 'player',
     label: '玩家移动',
-    intro: '基础移速与里程换算。无妖主线章回的通关里程目标=基础移速×关卡「里程锚点(秒)」÷每里世界单位；改动这里会同步改变关卡属性页显示的目标里数。移速加成来自维度槽/光环，此处仅基础值。',
+    intro: '基础移速与里程换算。无妖主线章回的通关里程目标=基础移速×关卡「里程锚点(秒)」÷每里世界单位；改动这里会同步改变关卡属性页显示的目标里数。移速加成来自基础成长卡（筋斗云气，按 px/s 换算）/维度槽/光环，此处仅基础值。',
     params: [
       { code: 'base_speed', label: '基础移速(px/s)', kind: 'number', default: 240, min: 50, max: 2000, step: 10 },
       { code: 'units_per_li', label: '1 里对应世界单位', kind: 'number', default: 25, min: 1, max: 500, step: 1 },

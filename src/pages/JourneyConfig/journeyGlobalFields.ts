@@ -12,7 +12,7 @@ export const globalsFields: JourneyFieldDef[] = [
   { name: 'merit_cap', label: '每日游历功德局内上限', type: 'number', min: 0, max: 999999, width: 150 },
   { name: 'initial_pack_size', label: '开局铺场怪物数', type: 'number', min: 0, max: 200, width: 150 },
   { name: 'spawn_den_ratio', label: '妖穴集中刷怪概率', type: 'number', step: 0.01, min: 0, max: 1, width: 150 },
-  { name: 'upgrade_move', label: '成长卡·移速加成', type: 'number', step: 0.01, min: 0, width: 150 },
+  { name: 'upgrade_move', label: '成长卡·移速(px/s)', type: 'number', step: 1, min: 0, width: 150 },
   { name: 'upgrade_hp', label: '成长卡·生命上限', type: 'number', min: 0, width: 150 },
   { name: 'upgrade_regen', label: '成长卡·回复/秒', type: 'number', step: 0.1, min: 0, width: 140 },
   { name: 'upgrade_pickup', label: '成长卡·拾取范围', type: 'number', min: 0, width: 150 },
