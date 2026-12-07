@@ -2,6 +2,8 @@
 /// 一行一参数，按 group_code 分组、param_code 标识语义键；
 /// default 与 App 端内置兜底常量一致：参数表未配置时 App 回落该值，行为不变。
 /// 本字典是后台编辑界面的中文名/类型/取值范围单一真源。
+/// 历史遗留键名以中文名为准：blind_damage 现表「致盲期对妖未命中率」，
+/// 键名沿用旧称不改（改键需同步线上配置与 App 读取点），语义以 label 为准。
 
 export type BattleParamKind = 'number' | 'percent' | 'duration' | 'integer'
 
@@ -143,7 +145,7 @@ export const JOURNEY_BATTLE_PARAM_GROUPS: BattleParamGroupDef[] = [
       { code: 'stage_damage_gain', label: '逐场伤害递增', kind: 'percent', default: 0.25, min: 0, max: 2, step: 0.05 },
       { code: 'stage_hp_gain', label: '逐场血量递增', kind: 'percent', default: 0.55, min: 0, max: 2, step: 0.05 },
       { code: 'skill_gcd', label: '妖王主动技公共冷却(秒)', kind: 'duration', default: 3, min: 0, max: 30, step: 0.1, hint: '仅妖王参与；逐怪 journey_monster_params.skill_gcd 可覆盖；状态型被动不占冷却' },
-      { code: 'blind_damage', label: '致盲期玩家对妖伤害削减', kind: 'percent', default: 0.35, min: 0, max: 0.95, step: 0.01 },
+      { code: 'blind_damage', label: '致盲期玩家对妖未命中率', kind: 'percent', default: 0.35, min: 0, max: 0.95, step: 0.01 },
       { code: 'drain_damage', label: '套取期玩家增伤削减', kind: 'percent', default: 0.25, min: 0, max: 0.95, step: 0.01, hint: '乘算削减，不受增伤合计上限影响' },
       { code: 'skill_dot_tick', label: '妖王持续伤害跳伤节拍(秒)', kind: 'duration', default: 1, min: 0.1, max: 60, step: 0.1, hint: '毒雾/灼烧领域对玩家的结算间隔' },
       { code: 'ward_cap', label: '妖王护罩上限(生命比例)', kind: 'percent', default: 0.35, min: 0, max: 0.9, step: 0.05, hint: '受击授予护罩的总量上限，按妖王最大生命比例计' },
