@@ -227,6 +227,7 @@ export const JOURNEY_BATTLE_PARAM_GROUPS: BattleParamGroupDef[] = [
       { code: 'wave_spread_sec', label: '每波铺怪总时长(秒)', kind: 'duration', default: 18, min: 1, max: 120, step: 1 },
       { code: 'boss_quota_gain', label: '妖王配额递增系数', kind: 'number', default: 1.1, min: 0.1, max: 5, step: 0.1, hint: '配额≈(波号−起点+1)×该值' },
       { code: 'boss_leash_gain', label: '妖王软领地脱战倍率', kind: 'number', default: 1.3, min: 1, max: 5, step: 0.1 },
+      { code: 'boss_batch_size', label: '妖潮单批降临数', kind: 'integer', default: 3, min: 1, max: 10, step: 1, hint: '同屏未满时一次降临的妖王数，每只各显示幻影预告、共用一次倒计时；受同屏并发上限钳制。调大=快速击杀时更少空屏' },
       { code: 'boss_pool_hp_base', label: '妖王候选·血量档基数', kind: 'number', default: 0, min: 0, max: 1000000, step: 1000, hint: '候选上限=基数+每级增量×等级×(1+(等级−1)×等级加速)+每波增量×(波号−1)；钳到池内最高血量×上限倍率' },
       { code: 'boss_pool_hp_per_lv', label: '妖王候选·每级血量增量', kind: 'number', default: 3000, min: 0, max: 100000, step: 500, hint: '与等级加速共同决定高档妖王何时入池' },
       { code: 'boss_pool_lv_accel', label: '妖王候选·等级加速系数', kind: 'number', default: 0.10, min: 0, max: 1, step: 0.01, hint: '等级项=(1+(等级−1)×该值)；越大则越早抬到高血档，后期妖王提前登场' },
@@ -423,7 +424,7 @@ export const JOURNEY_BATTLE_PARAM_SUBGROUPS: Record<string, BattleParamSubGroupD
   ],
   endless: [
     { code: 'rhythm', label: '波次节奏', params: ['wave_rest_sec', 'wave_spread_sec'] },
-    { code: 'boss', label: '妖王配额与领地', params: ['boss_quota_gain', 'boss_leash_gain'] },
+    { code: 'boss', label: '妖王配额与领地', params: ['boss_quota_gain', 'boss_leash_gain', 'boss_batch_size'] },
     { code: 'pool', label: '妖王候选池', params: ['boss_pool_hp_base', 'boss_pool_hp_per_lv', 'boss_pool_lv_accel', 'boss_pool_wave_hp_gain', 'boss_pool_floor_ratio', 'boss_pool_floor_full_lv', 'boss_pool_cap_ceiling'] },
     { code: 'tier', label: '换挡分档', params: ['tier_lv_gain', 'tier_wave_gain', 'common_hp_gain', 'guard_elite_ratio_gain', 'guard_elite_ratio_cap'] },
     { code: 'develop', label: '发育期', params: ['develop_extra_count', 'develop_exp_mult'] },
