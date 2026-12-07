@@ -100,7 +100,7 @@ export const BOSS_ABILITY_PARAMS_A: Record<string, BossAbilityParams> = {
     ],
     defaults: {
       giant_damage: 1.5,
-      giant_hp: 1.3,
+      giant_hp: 0.5,
       unmovable_period: 14,
     },
   },
