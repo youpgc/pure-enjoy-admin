@@ -143,7 +143,7 @@ export const JOURNEY_BATTLE_PARAM_GROUPS: BattleParamGroupDef[] = [
       { code: 'charge_speed_mult', label: '突进速度倍率', kind: 'number', default: 4.5, min: 1, max: 20, step: 0.5 },
       { code: 'charge_recover_sec', label: '收招时长(秒)', kind: 'duration', default: 1.0, min: 0.1, max: 5, step: 0.1 },
       { code: 'stage_damage_gain', label: '逐场伤害递增', kind: 'percent', default: 0.25, min: 0, max: 2, step: 0.05 },
-      { code: 'stage_hp_gain', label: '逐场血量递增', kind: 'percent', default: 0.55, min: 0, max: 2, step: 0.05 },
+      { code: 'stage_hp_gain', label: '逐场血量递增', kind: 'percent', default: 0.3, min: 0, max: 2, step: 0.05, hint: '多场妖王战后续场血量=基础血量×首场时间项×(1+场号×该值)；时间项锁定首场快照，不再随耗时叠加' },
       { code: 'skill_gcd', label: '妖王主动技公共冷却(秒)', kind: 'duration', default: 3, min: 0, max: 30, step: 0.1, hint: '仅妖王参与；逐怪 journey_monster_params.skill_gcd 可覆盖；状态型被动不占冷却' },
       { code: 'blind_damage', label: '致盲期玩家对妖未命中率', kind: 'percent', default: 0.35, min: 0, max: 0.95, step: 0.01 },
       { code: 'drain_damage', label: '套取期玩家增伤削减', kind: 'percent', default: 0.25, min: 0, max: 0.95, step: 0.01, hint: '乘算削减，不受增伤合计上限影响' },
