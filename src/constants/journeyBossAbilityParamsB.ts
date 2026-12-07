@@ -28,7 +28,7 @@ export const BOSS_ABILITY_PARAMS_B: Record<string, BossAbilityParams> = {
     defaults: {
       bind_range: 230,
       bind_root: 1.2,
-      combat_regen: 400,
+      combat_regen: 2000,
       root_bind_period: 10,
       thorn_range: 150,
       thorn_ratio: 0.12,
