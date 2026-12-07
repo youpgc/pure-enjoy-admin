@@ -224,6 +224,14 @@ export const TABLE_NAME_MAP: Record<string, string> = {
   mv_novel_rankings: '小说排行榜',
 }
 
+/** 游戏模块在操作日志中的值域：operation_logs.module 写真实表名，按 game_/journey_ 前缀取。 */
+export const GAME_OP_MODULES = Object.keys(TABLE_NAME_MAP).filter(
+  (name) => name.startsWith('game_') || name.startsWith('journey_')
+)
+
+/** 游戏模块在错误日志中的值域：App 埋点把游戏异常写入 games / games.journey。 */
+export const GAME_ERROR_MODULES = ['games', 'games.journey']
+
 /** 模块中文名（回退链：OP_MODULE_MAP → TABLE_NAME_MAP → 原始英文）。
  *  保证任何写入 operation_logs.module 的值都有可读中文，审查 P3-2。 */
 export function getModuleLabel(module: string): string {

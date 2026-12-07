@@ -154,6 +154,7 @@ export const buildMenuItems = (
         { key: 'game_analytics', icon: <BarChartOutlined />, label: '游戏数据分析' },
         { key: 'game_items', icon: <ToolOutlined />, label: '道具管理' },
         { key: 'game_reward_records', icon: <FundOutlined />, label: '游戏奖励记录' },
+        { key: 'game_module_logs', icon: <FileSearchOutlined />, label: '模块日志' },
         { key: 'journey_config', icon: <CompassOutlined />, label: '西行管理' },
       ].filter((item): item is MenuItem => !!item),
     },

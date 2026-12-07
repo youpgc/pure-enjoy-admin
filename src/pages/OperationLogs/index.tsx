@@ -9,7 +9,7 @@ import {
   DatePicker,
 } from 'antd'
 import { SearchOutlined, ReloadOutlined, DeleteOutlined } from '@ant-design/icons'
-import { ACTION_OPTIONS, MODULE_OPTIONS } from '../../constants'
+import { ACTION_OPTIONS, MODULE_OPTIONS, getModuleLabel } from '../../constants'
 import { buildOperationLogColumns } from './columns'
 import { useOperationLogs } from './useOperationLogs'
 import common from '../../styles/common.module.css'
@@ -17,7 +17,7 @@ import styles from './index.module.css'
 
 const { RangePicker } = DatePicker
 
-const OperationLogs: React.FC = () => {
+const OperationLogs: React.FC<{ moduleScope?: string[] }> = ({ moduleScope }) => {
   const {
     logs,
     loading,
@@ -33,7 +33,7 @@ const OperationLogs: React.FC = () => {
     handleReset,
     handleDelete,
     handleBatchDelete,
-  } = useOperationLogs()
+  } = useOperationLogs(moduleScope)
 
   const columns = buildOperationLogColumns({ hasPermission, userMap, handleDelete })
 
@@ -65,7 +65,9 @@ const OperationLogs: React.FC = () => {
             onChange={(value) => setFilters((prev) => ({ ...prev, module: value }))}
             className={styles.filterSelect}
             allowClear
-            options={MODULE_OPTIONS}
+            options={moduleScope
+              ? moduleScope.map((m) => ({ label: getModuleLabel(m), value: m }))
+              : MODULE_OPTIONS}
           />
           <RangePicker
             value={filters.dateRange}

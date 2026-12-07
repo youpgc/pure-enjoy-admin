@@ -9,7 +9,8 @@ import { useUsernames } from '../../hooks/useUsernames'
 import type { LogFilters, OperationLog, UserMap } from './types'
 
 // 操作日志页面全部状态 + 数据加载 + 操作处理（从 OperationLogs.tsx 抽离，审查 P1 膨胀）
-export const useOperationLogs = () => {
+// moduleScope 传入时锁定 module 值域（供游戏模块日志页复用），不传则显示全部模块。
+export const useOperationLogs = (moduleScope?: string[]) => {
   const mountedRef = useMounted()
 
   const [logs, setLogs] = useState<OperationLog[]>([])
@@ -51,6 +52,9 @@ export const useOperationLogs = () => {
         if (filters.module) {
           query = query.eq('module', filters.module)
         }
+        if (moduleScope?.length) {
+          query = query.in('module', moduleScope)
+        }
         if (filters.dateRange && filters.dateRange[0] && filters.dateRange[1]) {
           query = query
             .gte('created_at', filters.dateRange[0].format('YYYY-MM-DD'))
@@ -73,7 +77,7 @@ export const useOperationLogs = () => {
     } finally {
       setLoading(false)
     }
-  }, [pagination.current, pagination.pageSize, filters])
+  }, [pagination.current, pagination.pageSize, filters, moduleScope])
 
   useEffect(() => {
     loadLogs()

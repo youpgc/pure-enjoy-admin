@@ -47,7 +47,7 @@ interface ErrorLogFilters {
 
 // ==================== 组件 ====================
 
-const ErrorLogs: React.FC = () => {
+const ErrorLogs: React.FC<{ moduleScope?: string[] }> = ({ moduleScope }) => {
   const mountedRef = useMounted()
 
   const [errorLogs, setErrorLogs] = useState<ErrorLog[]>([])
@@ -79,6 +79,9 @@ const ErrorLogs: React.FC = () => {
         if (filters.level) {
           query = query.eq('level', filters.level)
         }
+        if (moduleScope?.length) {
+          query = query.in('module', moduleScope)
+        }
         return query
       })
 
@@ -96,7 +99,7 @@ const ErrorLogs: React.FC = () => {
     } finally {
       setLoading(false)
     }
-  }, [pagination.current, pagination.pageSize, filters])
+  }, [pagination.current, pagination.pageSize, filters, moduleScope])
 
   useEffect(() => {
     loadErrorLogs()

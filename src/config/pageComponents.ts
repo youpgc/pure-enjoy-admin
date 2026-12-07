@@ -15,6 +15,7 @@ const VersionManagement = lazy(() => import('../pages/VersionManagement'))
 const RolePermission = lazy(() => import('../pages/RolePermission'))
 const Analytics = lazy(() => import('../pages/Analytics'))
 const OperationLogs = lazy(() => import('../pages/OperationLogs'))
+const GameModuleLogs = lazy(() => import('../pages/GameModuleLogs'))
 const SystemMonitor = lazy(() => import('../pages/SystemMonitor'))
 const Favorites = lazy(() => import('../pages/Favorites'))
 const Reminders = lazy(() => import('../pages/Reminders'))
@@ -89,6 +90,7 @@ export const PAGE_COMPONENTS: Record<PageKey, LazyExoticComponent<any>> = {
   game_modes: GameModes,
   journey_config: JourneyConfig,
   game_leaderboard: GameLeaderboard,
+  game_module_logs: GameModuleLogs,
   pet_form: PetForm,
   pet_shop: PetShop,
   pet_play: PetPlay,
