@@ -82,6 +82,7 @@ export const JOURNEY_BATTLE_PARAM_GROUPS: BattleParamGroupDef[] = [
       { code: 'bloodlust_min_hp_ratio', label: '嗜血·最低血量阈值', kind: 'percent', default: 0.1, min: 0.01, max: 1, step: 0.01, hint: '血量降到该比例时嗜血攻速升满档；每缺失 10% 血量升 1 档，满血仍享基础加成' },
       { code: 'desperation_min_hp_ratio', label: '背水·最低血量阈值', kind: 'percent', default: 0.1, min: 0.01, max: 1, step: 0.01, hint: '血量降到该比例时背水增伤升满档；档位规则与嗜血相同' },
       { code: 'qiankun_base', label: '乾坤·命中护盾基数', kind: 'number', default: 20, min: 0, max: 500, step: 5, hint: '1 级命中获盾点数；每级增量在武器维度槽 qiankun 行的 value_per_level 配置，总上限=最大生命' },
+      { code: 'qiankun_shield_cd', label: '乾坤·获盾冷却(秒)', kind: 'number', default: 0.5, min: 0, max: 10, step: 0.1, hint: '每次命中获盾后进入全局冷却，冷却内不再获盾；回盾速率=单次获盾点数÷冷却，与分身扇叶数无关。默认0.5秒（9级=100盾→200盾/秒）；0=不限制（回到按点数无冷却，可能站撸无敌）' },
       { code: 'poison_base', label: '淬毒·基础毒伤比例', kind: 'percent', default: 0.05, min: 0, max: 1, step: 0.005, hint: '1 级每秒毒伤=伤害基础值（武器伤害+等级攻击+角色基础攻击）×该比例；每级增量在武器维度槽 poison 行配置；真实伤害、不可叠加、二次命中重置时长' },
       { code: 'poison_sec', label: '淬毒·持续秒数', kind: 'duration', default: 5, min: 0.5, max: 30, step: 0.5, hint: '同一目标单次中毒持续时长；二次命中按该时长重置' },
       { code: 'supersonic_step_px', label: '超音速·每档移速(px/s)', kind: 'number', default: 30, min: 1, max: 1000, step: 5, hint: '静态移速超出基础移速多少 px/s 计一档；静态移速=基础移速×移速乘区，不含减速/定身' },
@@ -368,7 +369,7 @@ export const JOURNEY_BATTLE_PARAM_SUBGROUPS: Record<string, BattleParamSubGroupD
       intro: '按槽等级扣减移速乘区，扣减后不低于下限；每级降速固定 5%，每级增伤在「武器维度槽」负重行的 value_per_level 配置。与超音速机制相反，选卡池内同组只能习得其一。',
       params: ['burden_move_speed_floor'],
     },
-    { code: 'hit_slots', label: '乾坤与淬毒', params: ['qiankun_base', 'poison_base', 'poison_sec'] },
+    { code: 'hit_slots', label: '乾坤与淬毒', params: ['qiankun_base', 'qiankun_shield_cd', 'poison_base', 'poison_sec'] },
   ],
   spawn: [
     { code: 'cadence', label: '兜底刷怪节奏', params: ['interval_base', 'interval_tier', 'interval_minute', 'interval_min', 'batch_minutes'] },
