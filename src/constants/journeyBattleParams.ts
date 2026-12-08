@@ -216,6 +216,7 @@ export const JOURNEY_BATTLE_PARAM_GROUPS: BattleParamGroupDef[] = [
       { code: 'choice_weight_passive', label: '三选一·法宝(被动加持)权重', kind: 'number', default: 1, min: 0, max: 100, step: 0.1, hint: '类别层权重；无候选时自动剔除' },
       { code: 'choice_weight_effect', label: '三选一·触发效果权重', kind: 'number', default: 1, min: 0, max: 100, step: 0.1, hint: '类别层权重；无候选时自动剔除' },
       { code: 'choice_weight_base', label: '三选一·基础值权重', kind: 'number', default: 1, min: 0, max: 100, step: 0.1, hint: '类别层权重；五张卡的入池开关在「基础值成长卡」页配，类内均匀随机' },
+      { code: 'choice_slot_learn_weight', label: '三选一·维度槽习得权重', kind: 'number', default: 2, min: 0, max: 100, step: 0.1, hint: '维度槽类内权重：「习得新维度」相对「顿悟升级」的倍数，越大越容易出未持有的新维度；1=两种卡均等，0=只出顿悟升级卡（仅在全是习得卡时兜底仍可习得）' },
     ],
   },
   {
@@ -420,7 +421,7 @@ export const JOURNEY_BATTLE_PARAM_SUBGROUPS: Record<string, BattleParamSubGroupD
     { code: 'elite_chest', label: '精英宝箱', params: ['elite_chest_rate'] },
     { code: 'daily_coin', label: '每日铜钱雨', params: ['daily_coin_period_sec', 'daily_coin_count', 'daily_coin_unit'] },
     { code: 'repeat_clear', label: '通关奖励', params: ['repeat_clear_ratio', 'repeat_clear_flat'] },
-    { code: 'choice_weight', label: '三选一·类别权重', params: ['choice_weight_slot', 'choice_weight_passive', 'choice_weight_effect', 'choice_weight_base'] },
+    { code: 'choice_weight', label: '三选一·抽卡权重', params: ['choice_weight_slot', 'choice_weight_passive', 'choice_weight_effect', 'choice_weight_base', 'choice_slot_learn_weight'] },
   ],
   endless: [
     { code: 'rhythm', label: '波次节奏', params: ['wave_rest_sec', 'wave_spread_sec'] },

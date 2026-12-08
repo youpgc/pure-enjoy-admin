@@ -497,7 +497,7 @@ export const JOURNEY_TAB_SCHEMAS: JourneyTabSchema[] = [
   {
     key: 'upgrade_cards', label: '基础值成长卡', service: journeyUpgradeCardService, fields: upgradeCardFields,
     filters: [{ field: 'name', kind: 'text', placeholder: '按卡片名称筛选' }, { field: 'code', kind: 'text', placeholder: '按卡片编码筛选' }],
-    intro: '三选一五张常驻基础值成长卡的后台管理：名称/每级数值/是否入池均可配。攻击/生命/拾取填整数点，移速填 px/s（如 22，结算按基础移速换算成移速乘区），回复填每秒值；展示文案由 App 按编码+数值生成，改数值即改文案。入池关闭的卡不进候选；每级数值≤0 视为未配置，回落 App 内置兜底值。抽卡权重只在「三选一·类别权重」配置，本类内均匀随机。',
+    intro: '三选一五张常驻基础值成长卡的后台管理：名称/每级数值/是否入池均可配。攻击/生命/拾取填整数点，移速填 px/s（如 22，结算按基础移速换算成移速乘区），回复填每秒值；展示文案由 App 按编码+数值生成，改数值即改文案。入池关闭的卡不进候选；每级数值≤0 视为未配置，回落 App 内置兜底值。抽卡权重在「战斗参数 → 经济与掉落 → 三选一·抽卡权重」配置：类别权重决定四类出现频率，维度槽类内另按「维度槽习得权重」让习得新维度优先于顿悟升级；其余类内均匀随机。',
   },
   {
     key: 'weapon_params', label: '法宝参数', service: journeyWeaponParamService, fields: weaponParamFields,
