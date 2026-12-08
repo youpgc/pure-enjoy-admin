@@ -41,7 +41,7 @@ export const JOURNEY_BATTLE_PARAM_GROUPS: BattleParamGroupDef[] = [
     intro: '伤害节拍、护甲与暴击口径、虚弱与增伤上限。参数未配置时回落 App 内置值。',
     params: [
       { code: 'hurt_interval', label: '接触伤害节拍(秒)', kind: 'duration', default: 0.5, min: 0.05, max: 5, step: 0.05 },
-      { code: 'player_armor_cap', label: '玩家护甲减伤上限', kind: 'percent', default: 0.6, min: 0, max: 0.95, step: 0.01, hint: '保底承伤 1−该值' },
+      { code: 'player_armor_cap', label: '玩家护甲减伤上限', kind: 'percent', default: 0.75, min: 0, max: 0.95, step: 0.01, hint: '保底承伤 1−该值；缺省 0.75 使袈裟+护甲槽叠加后护甲槽仍有收益（0.60 时 120 甲即触顶、维度槽失效）' },
       { code: 'weaken_mult', label: '虚弱期伤害系数', kind: 'number', default: 0.5, min: 0, max: 1, step: 0.05, hint: '金刚琢虚弱' },
       { code: 'amp_cap', label: '增伤合计上限', kind: 'number', default: 2.0, min: 0, max: 10, step: 0.1, hint: '对应 +200%' },
       { code: 'crit_rate_cap', label: '暴击率上限', kind: 'percent', default: 0.6, min: 0, max: 1, step: 0.01 },
