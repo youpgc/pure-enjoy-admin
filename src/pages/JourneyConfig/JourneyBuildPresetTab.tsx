@@ -1,0 +1,253 @@
+import React, { useCallback, useEffect, useState } from 'react'
+import { Button, Card, Form, Input, InputNumber, Modal, Select, Space, Switch, Table, Typography, message } from 'antd'
+import type { ColumnsType } from 'antd/es/table'
+import { handleApiError } from '../../utils/apiClient'
+import { useMounted } from '../../hooks/useMounted'
+import { usePermission } from '../../hooks/usePermission'
+import { journeyBuildPresetService } from '../../services/journeyConfigService'
+import type { DbJourneyBuildPreset, JourneyBuildCondition } from '../../types/database'
+import common from '../../styles/common.module.css'
+
+const { Text } = Typography
+
+/// 附加条件类型选项：与 App 判定 switch 同源；新增类型只需在此与 App 同补。
+const CONDITION_TYPES = [
+  { value: 'total_kills', label: '累计击败妖魔' },
+  { value: 'boss_kills', label: '击败指定妖王' },
+  { value: 'build_runs', label: '该组合通关局数' },
+  { value: 'level_cleared', label: '通关难度' },
+]
+
+/// 解锁目标类型：与 journey_unlock_entries.target_kind 同源。
+const TARGET_KINDS = [
+  { value: 'slot', label: '维度槽' },
+  { value: 'weapon', label: '触发法宝' },
+  { value: 'passive', label: '被动法宝' },
+]
+
+/// 编辑表单值：附加条件用动态列表逐条录入，保存时组装为 jsonb 数组。
+interface FormValues {
+  code: string
+  name: string
+  description?: string
+  required_slots: string
+  conditions: Array<{ type?: string; value?: number; code?: string }>
+  achievement_code?: string
+  merit_reward: number
+  unlock_target_kind?: string
+  unlock_target_code?: string
+  sort_order: number
+  enabled: boolean
+}
+
+/// 推荐组合方案管理页：列表 + 编辑弹窗；附加条件为结构化输入，避免裸 JSON 编辑。
+const JourneyBuildPresetTab: React.FC = () => {
+  const mountedRef = useMounted()
+  const { hasPermission } = usePermission()
+  const canWrite = hasPermission('games:write')
+  const [rows, setRows] = useState<DbJourneyBuildPreset[]>([])
+  const [loading, setLoading] = useState(false)
+  const [editing, setEditing] = useState<DbJourneyBuildPreset | null>(null)
+  const [open, setOpen] = useState(false)
+  const [form] = Form.useForm<FormValues>()
+
+  const load = useCallback(async () => {
+    setLoading(true)
+    try {
+      const res = await journeyBuildPresetService.findAll()
+      if (!res.success) {
+        handleApiError(res.errorMessage, 'BuildPreset-加载')
+        return
+      }
+      if (mountedRef.current) setRows(res.data ?? [])
+    } catch (error) {
+      handleApiError(error, 'BuildPreset-加载')
+    } finally {
+      if (mountedRef.current) setLoading(false)
+    }
+  }, [mountedRef])
+
+  useEffect(() => { load() }, [load])
+
+  const openEditor = (row?: DbJourneyBuildPreset) => {
+    setEditing(row ?? null)
+    const conditions = row?.extra_conditions ?? []
+    form.setFieldsValue({
+      code: row?.code ?? '',
+      name: row?.name ?? '',
+      description: row?.description ?? '',
+      required_slots: (row?.required_slots ?? []).join(','),
+      conditions: conditions.map((c) => ({ type: c.type, value: c.value, code: c.code })),
+      achievement_code: row?.achievement_code ?? '',
+      merit_reward: row?.merit_reward ?? 2000,
+      unlock_target_kind: row?.unlock_target_kind ?? undefined,
+      unlock_target_code: row?.unlock_target_code ?? '',
+      sort_order: row?.sort_order ?? 0,
+      enabled: row?.enabled ?? true,
+    })
+    setOpen(true)
+  }
+
+  const handleSave = async () => {
+    try {
+      const values = await form.validateFields()
+      const slots = values.required_slots
+        .split(/[,，|]/)
+        .map((s) => s.trim())
+        .filter(Boolean)
+      const conditions: JourneyBuildCondition[] = (values.conditions ?? [])
+        .filter((c) => !!c.type)
+        .map((c) => ({
+          type: c.type as JourneyBuildCondition['type'],
+          value: c.value || 0,
+          ...(c.code ? { code: c.code } : {}),
+        }))
+      const payload = {
+        code: values.code.trim(),
+        name: values.name.trim(),
+        description: values.description || null,
+        required_slots: slots,
+        extra_conditions: conditions,
+        achievement_code: values.achievement_code || null,
+        merit_reward: values.merit_reward,
+        unlock_target_kind: (values.unlock_target_kind || null) as DbJourneyBuildPreset['unlock_target_kind'],
+        unlock_target_code: values.unlock_target_code || null,
+        sort_order: values.sort_order,
+        enabled: values.enabled,
+      }
+      const res = editing
+        ? await journeyBuildPresetService.update(editing.id, payload)
+        : await journeyBuildPresetService.create(payload as Omit<DbJourneyBuildPreset, 'id' | 'created_at' | 'updated_at'>)
+      if (!res.success) {
+        handleApiError(res.errorMessage, 'BuildPreset-保存')
+        return
+      }
+      message.success('推荐组合已保存')
+      setOpen(false)
+      setEditing(null)
+      await load()
+    } catch (error) {
+      handleApiError(error, 'BuildPreset-保存')
+    }
+  }
+
+  const columns: ColumnsType<DbJourneyBuildPreset> = [
+    { title: '编码', dataIndex: 'code', width: 130 },
+    { title: '名称', dataIndex: 'name', width: 110 },
+    { title: '必带槽位', dataIndex: 'required_slots', render: (v: string[]) => (v ?? []).join('、') },
+    {
+      title: '附加条件',
+      dataIndex: 'extra_conditions',
+      render: (v: JourneyBuildCondition[]) =>
+        (v ?? []).map((c) => `${CONDITION_TYPES.find((t) => t.value === c.type)?.label ?? c.type} ${c.value}${c.code ? `(${c.code})` : ''}`).join('；') || '-',
+    },
+    { title: '功德', dataIndex: 'merit_reward', width: 80 },
+    { title: '解锁目标', dataIndex: 'unlock_target_code', width: 120, render: (v: string | null) => v || '-' },
+    { title: '排序', dataIndex: 'sort_order', width: 70 },
+    {
+      title: '启用', dataIndex: 'enabled', width: 70,
+      render: (v: boolean) => <Text type={v ? 'success' : 'secondary'}>{v ? '是' : '否'}</Text>,
+    },
+    ...(canWrite ? [{
+      title: '操作', key: 'action', width: 80,
+      render: (_: unknown, row: DbJourneyBuildPreset) => (
+        <Button type="link" size="small" onClick={() => openEditor(row)}>编辑</Button>
+      ),
+    }] : []),
+  ]
+
+  return (
+    <div className={common.page}>
+      <Card
+        title="推荐组合方案"
+        extra={canWrite ? <Button type="primary" onClick={() => openEditor()}>新增方案</Button> : undefined}
+      >
+        <Table
+          rowKey="id"
+          size="small"
+          loading={loading}
+          dataSource={rows}
+          columns={columns}
+          pagination={false}
+          scroll={{ x: 1000 }}
+        />
+      </Card>
+      <Modal
+        title={editing ? '编辑推荐组合' : '新增推荐组合'}
+        open={open}
+        onCancel={() => { setOpen(false); setEditing(null) }}
+        onOk={handleSave}
+        destroyOnClose
+        width={640}
+      >
+        <Form form={form} layout="vertical">
+          <Form.Item label="编码" name="code" rules={[{ required: true, message: '请输入编码' }]}>
+            <Input disabled={!!editing} placeholder="build_petu" />
+          </Form.Item>
+          <Form.Item label="名称" name="name" rules={[{ required: true, message: '请输入名称' }]}>
+            <Input placeholder="磐陀护身" />
+          </Form.Item>
+          <Form.Item label="说明" name="description">
+            <Input.TextArea rows={2} />
+          </Form.Item>
+          <Form.Item label="必带维度槽（逗号分隔）" name="required_slots" rules={[{ required: true, message: '请填写必带槽位' }]}>
+            <Input placeholder="shield,ward" />
+          </Form.Item>
+          <Form.Item label="附加条件（可多条，全部满足才达成）" required={false}>
+            <Form.List name="conditions">
+              {(fields, { add, remove }) => (
+                <Space direction="vertical" size={4} style={{ width: '100%' }}>
+                  {fields.map((field) => (
+                    <Space key={field.key} size={8} style={{ width: '100%' }} align="start">
+                      <Form.Item
+                        name={[field.name, 'type']}
+                        rules={[{ required: true, message: '请选择条件类型' }]}
+                        style={{ width: 180, marginBottom: 0 }}
+                      >
+                        <Select options={CONDITION_TYPES} placeholder="类型" />
+                      </Form.Item>
+                      <Form.Item name={[field.name, 'value']} style={{ width: 120, marginBottom: 0 }}>
+                        <InputNumber min={0} placeholder="阈值" />
+                      </Form.Item>
+                      <Form.Item name={[field.name, 'code']} style={{ flex: 1, marginBottom: 0 }}>
+                        <Input placeholder="妖王编码（击败妖王时填）" />
+                      </Form.Item>
+                      <Button type="text" danger onClick={() => remove(field.name)}>删除</Button>
+                    </Space>
+                  ))}
+                  <Button type="dashed" onClick={() => add({ value: 0 })} block>
+                    + 添加附加条件
+                  </Button>
+                </Space>
+              )}
+            </Form.List>
+          </Form.Item>
+          <Form.Item label="关联成就编码" name="achievement_code">
+            <Input placeholder="journey_build_petu" />
+          </Form.Item>
+          <Space size={8}>
+            <Form.Item label="功德奖励" name="merit_reward">
+              <InputNumber min={0} />
+            </Form.Item>
+            <Form.Item label="排序" name="sort_order">
+              <InputNumber min={0} />
+            </Form.Item>
+            <Form.Item label="启用" name="enabled" valuePropName="checked">
+              <Switch />
+            </Form.Item>
+          </Space>
+          <Space size={8} style={{ width: '100%' }}>
+            <Form.Item label="解锁目标类型" name="unlock_target_kind" style={{ width: 180 }}>
+              <Select options={TARGET_KINDS} allowClear placeholder="不解锁" />
+            </Form.Item>
+            <Form.Item label="解锁目标编码" name="unlock_target_code" style={{ flex: 1 }}>
+              <Input placeholder="jinlan_kasha" />
+            </Form.Item>
+          </Space>
+        </Form>
+      </Modal>
+    </div>
+  )
+}
+
+export default JourneyBuildPresetTab

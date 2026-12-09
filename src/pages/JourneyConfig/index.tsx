@@ -22,6 +22,7 @@ import JourneyLevelAttrsTab from './JourneyLevelAttrsTab'
 import JourneyLevelScopedTab from './JourneyLevelScopedTab'
 import JourneyDailyMapTab from './JourneyDailyMapTab'
 import JourneyPhantomStageTab from './JourneyPhantomStageTab'
+import JourneyBuildPresetTab from './JourneyBuildPresetTab'
 import { JOURNEY_TAB_SCHEMAS } from './journeySchemas'
 import { JOURNEY_BATTLE_PARAM_GROUPS } from '../../constants/journeyBattleParams'
 import type { JourneyLookups, JourneyTabSchema } from './journeyTabSchema'
@@ -31,7 +32,7 @@ import common from '../../styles/common.module.css'
 type SecondaryTab = {
   key: string
   label: string
-  kind: 'crud' | 'globals' | 'params' | 'abilities' | 'levelAttrs' | 'dailyMaps' | 'levelScoped' | 'endless' | 'phantomStages'
+  kind: 'crud' | 'globals' | 'params' | 'abilities' | 'levelAttrs' | 'dailyMaps' | 'levelScoped' | 'endless' | 'phantomStages' | 'buildPresets'
   schema?: JourneyTabSchema
   groupCode?: string
 }
@@ -111,6 +112,7 @@ const PRIMARY_TABS: PrimaryTab[] = [
       { key: 'level_scoped', label: '关卡细节', kind: 'levelScoped' },
       { key: 'endless', label: '无尽妖潮', kind: 'endless' },
       { key: 'phantom_stages', label: '幻影试炼', kind: 'phantomStages' },
+      { key: 'build_presets', label: '推荐组合', kind: 'buildPresets' },
     ],
   },
   {
@@ -230,6 +232,8 @@ const JourneyConfig: React.FC = () => {
         return <JourneyEndlessEditor />
       case 'phantomStages':
         return <JourneyPhantomStageTab lookups={lookups} />
+      case 'buildPresets':
+        return <JourneyBuildPresetTab />
       case 'crud':
       default:
         return child.schema ? (

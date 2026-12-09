@@ -2899,6 +2899,30 @@ export interface DbJourneyUnlockEntry {
   updated_at: string
 }
 
+/// 推荐组合附加条件：type=条件类型，value=阈值，code=关联妖王编码（可选）。
+export interface JourneyBuildCondition {
+  type: 'total_kills' | 'boss_kills' | 'build_runs' | 'level_cleared'
+  value: number
+  code?: string
+}
+
+export interface DbJourneyBuildPreset {
+  id: string
+  code: string
+  name: string
+  description: string | null
+  required_slots: string[]
+  extra_conditions: JourneyBuildCondition[]
+  achievement_code: string | null
+  merit_reward: number
+  unlock_target_kind: 'slot' | 'weapon' | 'passive' | null
+  unlock_target_code: string | null
+  sort_order: number
+  enabled: boolean
+  created_at: string
+  updated_at: string
+}
+
 export interface DbJourneyGlobals {
   id: number
   code: string
