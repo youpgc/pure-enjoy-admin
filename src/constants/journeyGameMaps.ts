@@ -301,7 +301,7 @@ export const JOURNEY_MONSTER_PARAM_KEY_MAP: Record<string, { color: string; labe
   thunder_spread: { color: 'cyan', label: '落雷散布范围' },
   core_speed: { color: 'cyan', label: '内丹弹速度' },
   core_radius: { color: 'blue', label: '内丹弹半径' },
-  decoy_hp: { color: 'green', label: '假身血量比例' },
+  decoy_hp: { color: 'green', label: '假身血量(占本体总血量)' },
   prison_range: { color: 'blue', label: '水牢半径' },
   prison_sec: { color: 'geekblue', label: '水牢持续秒数' },
   mirror_ward: { color: 'gold', label: '镜像护罩倍率' },

@@ -137,7 +137,7 @@ export const BOSS_ABILITY_PARAMS_B: Record<string, BossAbilityParams> = {
       ambush_ward: 0.5,
       decoy_angle_jitter: 0.4,
       decoy_count: 3,
-      decoy_hp: 0.12,
+      decoy_hp: 0.4,
       decoy_ring: 90,
       decoy_ring_jitter: 70,
       decoy_sec: 6,

@@ -198,7 +198,7 @@ export const BOSS_ABILITY_PARAMS_A: Record<string, BossAbilityParams> = {
     defaults: {
       decoy_angle_jitter: 0.4,
       decoy_count: 2,
-      decoy_hp: 0.12,
+      decoy_hp: 0.4,
       decoy_ring: 90,
       decoy_ring_jitter: 70,
       decoy_sec: 6,
