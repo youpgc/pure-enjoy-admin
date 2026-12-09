@@ -180,6 +180,9 @@ export const JOURNEY_BOSS_ABILITY_MAP: Record<string, { color: string; label: st
   lotus_guard: { color: 'geekblue', label: '金莲护体·护罩近身反伤' },
   ghost_fog: { color: 'purple', label: '玄阴黑雾·致盲减速毒伤' },
   divine_fire: { color: 'volcano', label: '六丁神火·灼烧叠层真伤' },
+  seven_love: { color: 'magenta', label: '七情迷没·摇杆反向' },
+  pipa_charm: { color: 'magenta', label: '琵琶迷音·摇杆反向' },
+  kumu_charm: { color: 'magenta', label: '奎木迷情·摇杆反向' },
 }
 
 // 妖王能力参数键（journey_monster_params.code，引擎逻辑判断用；展示映射）
@@ -477,6 +480,11 @@ export const JOURNEY_MONSTER_PARAM_KEY_MAP: Record<string, { color: string; labe
   divine_tick: { color: 'geekblue', label: '神火判定间隔(秒)' },
   divine_ratio: { color: 'red', label: '神火每跳伤害比例' },
   divine_fire_period: { color: 'geekblue', label: '神火周期(秒)' },
+  charm_range: { color: 'geekblue', label: '迷惑有效距离(px)' },
+  confuse_sec: { color: 'magenta', label: '意乱情迷持续(秒)' },
+  seven_love_period: { color: 'geekblue', label: '七情迷没周期(秒)' },
+  pipa_charm_period: { color: 'geekblue', label: '琵琶迷音周期(秒)' },
+  kumu_charm_period: { color: 'geekblue', label: '奎木迷情周期(秒)' },
 }
 
 // 法宝数值参数键（journey_weapon_params.code，引擎逻辑判断用；展示映射）

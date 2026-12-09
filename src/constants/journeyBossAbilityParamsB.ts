@@ -354,4 +354,16 @@ export const BOSS_ABILITY_PARAMS_B: Record<string, BossAbilityParams> = {
       divine_range: 190, divine_sec: 5, divine_tick: 0.6, divine_ratio: 0.16, sting_add: 1, sting_max: 3, sting_window: 6, sting_burst_ratio: 1.2, divine_fire_period: 10,
     },
   },
+  seven_love: {
+    keys: ['charm_range', 'confuse_sec', 'seven_love_period'],
+    defaults: { charm_range: 220, confuse_sec: 10, seven_love_period: 14 },
+  },
+  pipa_charm: {
+    keys: ['charm_range', 'confuse_sec', 'pipa_charm_period'],
+    defaults: { charm_range: 220, confuse_sec: 10, pipa_charm_period: 14 },
+  },
+  kumu_charm: {
+    keys: ['charm_range', 'confuse_sec', 'kumu_charm_period'],
+    defaults: { charm_range: 220, confuse_sec: 10, kumu_charm_period: 14 },
+  },
 }
