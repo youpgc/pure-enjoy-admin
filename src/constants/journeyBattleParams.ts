@@ -135,7 +135,7 @@ export const JOURNEY_BATTLE_PARAM_GROUPS: BattleParamGroupDef[] = [
   {
     code: 'boss',
     label: '妖王冲撞',
-    intro: '妖王降临预告时长、冲撞状态机的时序与距离、护罩上限与逐场递增。冷却仍走「怪物参数」逐怪配置。',
+    intro: '妖王降临预告时长、冲撞状态机的时序与距离、护罩上限与逐场递增；金角银角羁绊的救援窗口与配对间距。冷却仍走「怪物参数」逐怪配置。',
     params: [
       { code: 'arrival_phantom_sec', label: '降临幻影预告(秒)', kind: 'duration', default: 5, min: 0, max: 20, step: 0.5, hint: '妖王降临前在落点显示半透明虚影与读秒，归零后原位替换为真身；0=关闭预告、按直接降临处理' },
       { code: 'charge_trigger_dist', label: '冲撞触发距离(px)', kind: 'number', default: 340, min: 50, max: 2000, step: 10 },
@@ -144,7 +144,9 @@ export const JOURNEY_BATTLE_PARAM_GROUPS: BattleParamGroupDef[] = [
       { code: 'charge_speed_mult', label: '突进速度倍率', kind: 'number', default: 4.5, min: 1, max: 20, step: 0.5 },
       { code: 'charge_recover_sec', label: '收招时长(秒)', kind: 'duration', default: 1.0, min: 0.1, max: 5, step: 0.1 },
       { code: 'stage_damage_gain', label: '逐场伤害递增', kind: 'percent', default: 0.25, min: 0, max: 2, step: 0.05 },
-      { code: 'stage_hp_gain', label: '逐场血量递增', kind: 'percent', default: 0.3, min: 0, max: 2, step: 0.05, hint: '多场妖王战后续场血量=基础血量×首场时间项×(1+场号×该值)；时间项锁定首场快照，不再随耗时叠加' },
+      { code: 'stage_hp_gain', label: '逐场血量递增', kind: 'percent', default: 0.3, min: 0, max: 2, step: 0.05, hint: '多场妖王战后续场血量=基础血量×首场时间项×(1+场号×该值)；时间项锁定首场快照，不再随耗时叠加；金角银角羁绊复活也复用此值' },
+      { code: 'bond_rescue_sec', label: '金角银角羁绊救援窗口(秒)', kind: 'duration', default: 10, min: 1, max: 60, step: 1, hint: '金角银角配对降临，击败其一后伙伴须在此时限内也被击败才算双杀成功；超时则先倒者原地复活并逐次增强' },
+      { code: 'bond_pair_offset', label: '金角银角配对间距(px)', kind: 'number', default: 90, min: 20, max: 400, step: 10, hint: '伙伴妖王相对本体的水平落点偏移，使两只位置相近' },
       { code: 'skill_gcd', label: '妖王主动技公共冷却(秒)', kind: 'duration', default: 3, min: 0, max: 30, step: 0.1, hint: '仅妖王参与；逐怪 journey_monster_params.skill_gcd 可覆盖；状态型被动不占冷却' },
       { code: 'blind_damage', label: '致盲期玩家对妖未命中率', kind: 'percent', default: 0.35, min: 0, max: 0.95, step: 0.01 },
       { code: 'drain_damage', label: '套取期玩家增伤削减', kind: 'percent', default: 0.25, min: 0, max: 0.95, step: 0.01, hint: '乘算削减，不受增伤合计上限影响' },
