@@ -2926,6 +2926,8 @@ export interface DbJourneyBuildPreset {
   name: string
   description: string | null
   required_slots: string[]
+  required_passives: string[]
+  required_effects: string[]
   extra_conditions: JourneyBuildCondition[]
   achievement_code: string | null
   merit_reward: number

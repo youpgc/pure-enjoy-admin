@@ -4,8 +4,9 @@ import type { ColumnsType } from 'antd/es/table'
 import { handleApiError } from '../../utils/apiClient'
 import { useMounted } from '../../hooks/useMounted'
 import { usePermission } from '../../hooks/usePermission'
-import { journeyBuildPresetService } from '../../services/journeyConfigService'
-import type { DbJourneyBuildPreset, JourneyBuildCondition } from '../../types/database'
+import { journeyBuildPresetService, journeyWeaponSlotService } from '../../services/journeyConfigService'
+import { journeyWeaponService } from '../../services/journeyServiceConfig'
+import type { DbJourneyBuildPreset, DbJourneyWeapon, DbJourneyWeaponSlot, JourneyBuildCondition } from '../../types/database'
 import common from '../../styles/common.module.css'
 
 const { Text } = Typography
@@ -25,12 +26,14 @@ const TARGET_KINDS = [
   { value: 'passive', label: '被动法宝' },
 ]
 
-/// 编辑表单值：附加条件用动态列表逐条录入，保存时组装为 jsonb 数组。
+/// 编辑表单值：三类必带各自数组；附加条件动态列表逐条录入。
 interface FormValues {
   code: string
   name: string
   description?: string
-  required_slots: string
+  required_slots: string[]
+  required_passives: string[]
+  required_effects: string[]
   conditions: Array<{ type?: string; value?: number; code?: string }>
   achievement_code?: string
   merit_reward: number
@@ -40,12 +43,15 @@ interface FormValues {
   enabled: boolean
 }
 
-/// 推荐组合方案管理页：列表 + 编辑弹窗；附加条件为结构化输入，避免裸 JSON 编辑。
+/// 玩法推荐方案管理页：列表 + 编辑弹窗。三类必带（武器维度槽/被动法宝/
+/// 触发法宝）各自 0~6 自由组合，法宝候选按分类下拉，避免手输编码出错。
 const JourneyBuildPresetTab: React.FC = () => {
   const mountedRef = useMounted()
   const { hasPermission } = usePermission()
   const canWrite = hasPermission('games:write')
   const [rows, setRows] = useState<DbJourneyBuildPreset[]>([])
+  const [slotOptions, setSlotOptions] = useState<Array<{ value: string; label: string }>>([])
+  const [weaponOptions, setWeaponOptions] = useState<Record<string, Array<{ value: string; label: string }>>>({ passive: [], effect: [] })
   const [loading, setLoading] = useState(false)
   const [editing, setEditing] = useState<DbJourneyBuildPreset | null>(null)
   const [open, setOpen] = useState(false)
@@ -54,12 +60,32 @@ const JourneyBuildPresetTab: React.FC = () => {
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      const res = await journeyBuildPresetService.findAll()
+      const [res, weaponsRes, slotsRes] = await Promise.all([
+        journeyBuildPresetService.findAll(),
+        journeyWeaponService.findAll(),
+        journeyWeaponSlotService.findAll(),
+      ])
       if (!res.success) {
         handleApiError(res.errorMessage, 'BuildPreset-加载')
         return
       }
-      if (mountedRef.current) setRows(res.data ?? [])
+      if (!mountedRef.current) return
+      setRows(res.data ?? [])
+      if (weaponsRes.success) {
+        const weapons = (weaponsRes.data ?? []) as DbJourneyWeapon[]
+        setWeaponOptions({
+          passive: weapons.filter((w) => w.category === 'passive').map((w) => ({ value: w.code, label: `${w.name}（${w.code}）` })),
+          effect: weapons.filter((w) => w.category === 'effect').map((w) => ({ value: w.code, label: `${w.name}（${w.code}）` })),
+        })
+      } else {
+        handleApiError(weaponsRes.errorMessage, 'BuildPreset-法宝候选')
+      }
+      if (slotsRes.success) {
+        const slots = (slotsRes.data ?? []) as DbJourneyWeaponSlot[]
+        setSlotOptions(slots.map((s) => ({ value: s.code, label: `${s.name}（${s.code}）` })))
+      } else {
+        handleApiError(slotsRes.errorMessage, 'BuildPreset-维度槽候选')
+      }
     } catch (error) {
       handleApiError(error, 'BuildPreset-加载')
     } finally {
@@ -76,7 +102,9 @@ const JourneyBuildPresetTab: React.FC = () => {
       code: row?.code ?? '',
       name: row?.name ?? '',
       description: row?.description ?? '',
-      required_slots: (row?.required_slots ?? []).join(','),
+      required_slots: row?.required_slots ?? [],
+      required_passives: row?.required_passives ?? [],
+      required_effects: row?.required_effects ?? [],
       conditions: conditions.map((c) => ({ type: c.type, value: c.value, code: c.code })),
       achievement_code: row?.achievement_code ?? '',
       merit_reward: row?.merit_reward ?? 2000,
@@ -91,10 +119,6 @@ const JourneyBuildPresetTab: React.FC = () => {
   const handleSave = async () => {
     try {
       const values = await form.validateFields()
-      const slots = values.required_slots
-        .split(/[,，|]/)
-        .map((s) => s.trim())
-        .filter(Boolean)
       const conditions: JourneyBuildCondition[] = (values.conditions ?? [])
         .filter((c) => !!c.type)
         .map((c) => ({
@@ -106,7 +130,9 @@ const JourneyBuildPresetTab: React.FC = () => {
         code: values.code.trim(),
         name: values.name.trim(),
         description: values.description || null,
-        required_slots: slots,
+        required_slots: values.required_slots ?? [],
+        required_passives: values.required_passives ?? [],
+        required_effects: values.required_effects ?? [],
         extra_conditions: conditions,
         achievement_code: values.achievement_code || null,
         merit_reward: values.merit_reward,
@@ -122,7 +148,7 @@ const JourneyBuildPresetTab: React.FC = () => {
         handleApiError(res.errorMessage, 'BuildPreset-保存')
         return
       }
-      message.success('推荐组合已保存')
+      message.success('玩法推荐已保存')
       setOpen(false)
       setEditing(null)
       await load()
@@ -131,25 +157,32 @@ const JourneyBuildPresetTab: React.FC = () => {
     }
   }
 
+  /// 单类 0~6 数量校验；必带槽不能为空由整体规则约束。
+  const arrayCountRule = { validator: (_: unknown, value: string[]) => (!value || value.length <= 6 ? Promise.resolve() : Promise.reject(new Error('每类最多 6 项')) ) }
+
+  const codeList = (v: string[] | null) => (v ?? []).join('、') || '-'
+
   const columns: ColumnsType<DbJourneyBuildPreset> = [
-    { title: '编码', dataIndex: 'code', width: 130 },
-    { title: '名称', dataIndex: 'name', width: 110 },
-    { title: '必带槽位', dataIndex: 'required_slots', render: (v: string[]) => (v ?? []).join('、') },
+    { title: '编码', dataIndex: 'code', width: 120 },
+    { title: '名称', dataIndex: 'name', width: 100 },
+    { title: '维度槽(≤6)', dataIndex: 'required_slots', render: codeList },
+    { title: '被动法宝(≤6)', dataIndex: 'required_passives', render: codeList },
+    { title: '触发法宝(≤6)', dataIndex: 'required_effects', render: codeList },
     {
       title: '附加条件',
       dataIndex: 'extra_conditions',
       render: (v: JourneyBuildCondition[]) =>
         (v ?? []).map((c) => `${CONDITION_TYPES.find((t) => t.value === c.type)?.label ?? c.type} ${c.value}${c.code ? `(${c.code})` : ''}`).join('；') || '-',
     },
-    { title: '功德', dataIndex: 'merit_reward', width: 80 },
-    { title: '解锁目标', dataIndex: 'unlock_target_code', width: 120, render: (v: string | null) => v || '-' },
-    { title: '排序', dataIndex: 'sort_order', width: 70 },
+    { title: '功德', dataIndex: 'merit_reward', width: 70 },
+    { title: '解锁目标', dataIndex: 'unlock_target_code', width: 110, render: (v: string | null) => v || '-' },
+    { title: '排序', dataIndex: 'sort_order', width: 65 },
     {
-      title: '启用', dataIndex: 'enabled', width: 70,
+      title: '启用', dataIndex: 'enabled', width: 65,
       render: (v: boolean) => <Text type={v ? 'success' : 'secondary'}>{v ? '是' : '否'}</Text>,
     },
     ...(canWrite ? [{
-      title: '操作', key: 'action', width: 80,
+      title: '操作', key: 'action', width: 70,
       render: (_: unknown, row: DbJourneyBuildPreset) => (
         <Button type="link" size="small" onClick={() => openEditor(row)}>编辑</Button>
       ),
@@ -159,7 +192,7 @@ const JourneyBuildPresetTab: React.FC = () => {
   return (
     <div className={common.page}>
       <Card
-        title="推荐组合方案"
+        title="玩法推荐方案（三类自由搭配，各 0~6）"
         extra={canWrite ? <Button type="primary" onClick={() => openEditor()}>新增方案</Button> : undefined}
       >
         <Table
@@ -169,16 +202,16 @@ const JourneyBuildPresetTab: React.FC = () => {
           dataSource={rows}
           columns={columns}
           pagination={false}
-          scroll={{ x: 1000 }}
+          scroll={{ x: 1300 }}
         />
       </Card>
       <Modal
-        title={editing ? '编辑推荐组合' : '新增推荐组合'}
+        title={editing ? '编辑玩法推荐' : '新增玩法推荐'}
         open={open}
         onCancel={() => { setOpen(false); setEditing(null) }}
         onOk={handleSave}
         destroyOnClose
-        width={640}
+        width={680}
       >
         <Form form={form} layout="vertical">
           <Form.Item label="编码" name="code" rules={[{ required: true, message: '请输入编码' }]}>
@@ -190,8 +223,26 @@ const JourneyBuildPresetTab: React.FC = () => {
           <Form.Item label="说明" name="description">
             <Input.TextArea rows={2} />
           </Form.Item>
-          <Form.Item label="必带维度槽（逗号分隔）" name="required_slots" rules={[{ required: true, message: '请填写必带槽位' }]}>
-            <Input placeholder="shield,ward" />
+          <Form.Item
+            label="武器维度槽（0~6，必带；局内集齐全部才算达成）"
+            name="required_slots"
+            rules={[{ required: true, message: '请至少选择 1 个维度槽' }, arrayCountRule]}
+          >
+            <Select mode="multiple" allowClear options={slotOptions} placeholder="选择维度槽" />
+          </Form.Item>
+          <Form.Item
+            label="加持法宝·被动（0~6；按玩法逻辑选，可含门控法宝）"
+            name="required_passives"
+            rules={[arrayCountRule]}
+          >
+            <Select mode="multiple" allowClear options={weaponOptions.passive} placeholder="选择被动法宝" />
+          </Form.Item>
+          <Form.Item
+            label="触发法宝（0~6；按玩法逻辑选，可含门控法宝）"
+            name="required_effects"
+            rules={[arrayCountRule]}
+          >
+            <Select mode="multiple" allowClear options={weaponOptions.effect} placeholder="选择触发法宝" />
           </Form.Item>
           <Form.Item label="附加条件（可多条，全部满足才达成）" required={false}>
             <Form.List name="conditions">
