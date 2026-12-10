@@ -2928,11 +2928,10 @@ export interface DbJourneyBuildPreset {
   required_slots: string[]
   required_passives: string[]
   required_effects: string[]
+  required_character: string | null
   extra_conditions: JourneyBuildCondition[]
   achievement_code: string | null
   merit_reward: number
-  unlock_target_kind: 'slot' | 'weapon' | 'passive' | null
-  unlock_target_code: string | null
   sort_order: number
   enabled: boolean
   created_at: string

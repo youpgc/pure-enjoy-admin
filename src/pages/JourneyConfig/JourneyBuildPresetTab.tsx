@@ -5,8 +5,8 @@ import { handleApiError } from '../../utils/apiClient'
 import { useMounted } from '../../hooks/useMounted'
 import { usePermission } from '../../hooks/usePermission'
 import { journeyBuildPresetService, journeyWeaponSlotService } from '../../services/journeyConfigService'
-import { journeyWeaponService } from '../../services/journeyServiceConfig'
-import type { DbJourneyBuildPreset, DbJourneyWeapon, DbJourneyWeaponSlot, JourneyBuildCondition } from '../../types/database'
+import { journeyWeaponService, journeyCharacterService } from '../../services/journeyServiceConfig'
+import type { DbJourneyBuildPreset, DbJourneyWeapon, DbJourneyWeaponSlot, DbJourneyCharacter, JourneyBuildCondition } from '../../types/database'
 import common from '../../styles/common.module.css'
 
 const { Text } = Typography
@@ -19,14 +19,7 @@ const CONDITION_TYPES = [
   { value: 'level_cleared', label: '通关难度' },
 ]
 
-/// 解锁目标类型：与 journey_unlock_entries.target_kind 同源。
-const TARGET_KINDS = [
-  { value: 'slot', label: '维度槽' },
-  { value: 'weapon', label: '触发法宝' },
-  { value: 'passive', label: '被动法宝' },
-]
-
-/// 编辑表单值：三类必带各自数组；附加条件动态列表逐条录入。
+/// 编辑表单值：三类必带各自数组 + 可选出战角色；附加条件动态列表逐条录入。
 interface FormValues {
   code: string
   name: string
@@ -34,11 +27,10 @@ interface FormValues {
   required_slots: string[]
   required_passives: string[]
   required_effects: string[]
+  required_character?: string
   conditions: Array<{ type?: string; value?: number; code?: string }>
   achievement_code?: string
   merit_reward: number
-  unlock_target_kind?: string
-  unlock_target_code?: string
   sort_order: number
   enabled: boolean
 }
@@ -52,6 +44,7 @@ const JourneyBuildPresetTab: React.FC = () => {
   const [rows, setRows] = useState<DbJourneyBuildPreset[]>([])
   const [slotOptions, setSlotOptions] = useState<Array<{ value: string; label: string }>>([])
   const [weaponOptions, setWeaponOptions] = useState<Record<string, Array<{ value: string; label: string }>>>({ passive: [], effect: [] })
+  const [characterOptions, setCharacterOptions] = useState<Array<{ value: string; label: string }>>([])
   const [loading, setLoading] = useState(false)
   const [editing, setEditing] = useState<DbJourneyBuildPreset | null>(null)
   const [open, setOpen] = useState(false)
@@ -60,10 +53,11 @@ const JourneyBuildPresetTab: React.FC = () => {
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      const [res, weaponsRes, slotsRes] = await Promise.all([
+      const [res, weaponsRes, slotsRes, charsRes] = await Promise.all([
         journeyBuildPresetService.findAll(),
         journeyWeaponService.findAll(),
         journeyWeaponSlotService.findAll(),
+        journeyCharacterService.findAll(),
       ])
       if (!res.success) {
         handleApiError(res.errorMessage, 'BuildPreset-加载')
@@ -86,6 +80,12 @@ const JourneyBuildPresetTab: React.FC = () => {
       } else {
         handleApiError(slotsRes.errorMessage, 'BuildPreset-维度槽候选')
       }
+      if (charsRes.success) {
+        const chars = (charsRes.data ?? []) as DbJourneyCharacter[]
+        setCharacterOptions(chars.map((c) => ({ value: c.code, label: `${c.name}（${c.code}）` })))
+      } else {
+        handleApiError(charsRes.errorMessage, 'BuildPreset-出战角色候选')
+      }
     } catch (error) {
       handleApiError(error, 'BuildPreset-加载')
     } finally {
@@ -105,11 +105,10 @@ const JourneyBuildPresetTab: React.FC = () => {
       required_slots: row?.required_slots ?? [],
       required_passives: row?.required_passives ?? [],
       required_effects: row?.required_effects ?? [],
+      required_character: row?.required_character ?? undefined,
       conditions: conditions.map((c) => ({ type: c.type, value: c.value, code: c.code })),
       achievement_code: row?.achievement_code ?? '',
       merit_reward: row?.merit_reward ?? 2000,
-      unlock_target_kind: row?.unlock_target_kind ?? undefined,
-      unlock_target_code: row?.unlock_target_code ?? '',
       sort_order: row?.sort_order ?? 0,
       enabled: row?.enabled ?? true,
     })
@@ -133,11 +132,10 @@ const JourneyBuildPresetTab: React.FC = () => {
         required_slots: values.required_slots ?? [],
         required_passives: values.required_passives ?? [],
         required_effects: values.required_effects ?? [],
+        required_character: values.required_character || null,
         extra_conditions: conditions,
         achievement_code: values.achievement_code || null,
         merit_reward: values.merit_reward,
-        unlock_target_kind: (values.unlock_target_kind || null) as DbJourneyBuildPreset['unlock_target_kind'],
-        unlock_target_code: values.unlock_target_code || null,
         sort_order: values.sort_order,
         enabled: values.enabled,
       }
@@ -160,14 +158,22 @@ const JourneyBuildPresetTab: React.FC = () => {
   /// 单类 0~6 数量校验；必带槽不能为空由整体规则约束。
   const arrayCountRule = { validator: (_: unknown, value: string[]) => (!value || value.length <= 6 ? Promise.resolve() : Promise.reject(new Error('每类最多 6 项')) ) }
 
-  const codeList = (v: string[] | null) => (v ?? []).join('、') || '-'
+  /// 列表编码按候选项映射为「名称（编码）」，未加载或未匹配时回退编码本身。
+  const labelList = (
+    v: string[] | null,
+    options?: Array<{ value: string; label: string }>,
+  ) => (v ?? []).map((code) => options?.find((o) => o.value === code)?.label ?? code).join('、') || '-'
 
   const columns: ColumnsType<DbJourneyBuildPreset> = [
     { title: '编码', dataIndex: 'code', width: 120 },
     { title: '名称', dataIndex: 'name', width: 100 },
-    { title: '维度槽(≤6)', dataIndex: 'required_slots', render: codeList },
-    { title: '被动法宝(≤6)', dataIndex: 'required_passives', render: codeList },
-    { title: '触发法宝(≤6)', dataIndex: 'required_effects', render: codeList },
+    { title: '维度槽(≤6)', dataIndex: 'required_slots', render: (v: string[]) => labelList(v, slotOptions) },
+    { title: '被动法宝(≤6)', dataIndex: 'required_passives', render: (v: string[]) => labelList(v, weaponOptions.passive) },
+    { title: '触发法宝(≤6)', dataIndex: 'required_effects', render: (v: string[]) => labelList(v, weaponOptions.effect) },
+    {
+      title: '出战角色', dataIndex: 'required_character', width: 110,
+      render: (v: string | null) => (v ? characterOptions.find((o) => o.value === v)?.label ?? v : '-'),
+    },
     {
       title: '附加条件',
       dataIndex: 'extra_conditions',
@@ -175,7 +181,6 @@ const JourneyBuildPresetTab: React.FC = () => {
         (v ?? []).map((c) => `${CONDITION_TYPES.find((t) => t.value === c.type)?.label ?? c.type} ${c.value}${c.code ? `(${c.code})` : ''}`).join('；') || '-',
     },
     { title: '功德', dataIndex: 'merit_reward', width: 70 },
-    { title: '解锁目标', dataIndex: 'unlock_target_code', width: 110, render: (v: string | null) => v || '-' },
     { title: '排序', dataIndex: 'sort_order', width: 65 },
     {
       title: '启用', dataIndex: 'enabled', width: 65,
@@ -244,6 +249,9 @@ const JourneyBuildPresetTab: React.FC = () => {
           >
             <Select mode="multiple" allowClear options={weaponOptions.effect} placeholder="选择触发法宝" />
           </Form.Item>
+          <Form.Item label="出战角色（可选；不选则不限制，选了要求本局以该角色出战）" name="required_character">
+            <Select allowClear options={characterOptions} placeholder="不限角色" />
+          </Form.Item>
           <Form.Item label="附加条件（可多条，全部满足才达成）" required={false}>
             <Form.List name="conditions">
               {(fields, { add, remove }) => (
@@ -285,14 +293,6 @@ const JourneyBuildPresetTab: React.FC = () => {
             </Form.Item>
             <Form.Item label="启用" name="enabled" valuePropName="checked">
               <Switch />
-            </Form.Item>
-          </Space>
-          <Space size={8} style={{ width: '100%' }}>
-            <Form.Item label="解锁目标类型" name="unlock_target_kind" style={{ width: 180 }}>
-              <Select options={TARGET_KINDS} allowClear placeholder="不解锁" />
-            </Form.Item>
-            <Form.Item label="解锁目标编码" name="unlock_target_code" style={{ flex: 1 }}>
-              <Input placeholder="jinlan_kasha" />
             </Form.Item>
           </Space>
         </Form>
