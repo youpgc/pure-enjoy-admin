@@ -3,7 +3,7 @@ import type { ApiResponse } from '../utils/apiClient'
 import type { EndlessRebuildRow } from '../utils/journeyExpPool'
 import { supabase } from '../utils/supabase'
 import type {
-  DbJourneyRegion, DbJourneyMapObject, DbJourneyHeatZone, DbJourneyWave, DbJourneyMonster, DbJourneyWeapon, DbJourneyWeaponLevel, DbJourneyEvoRecipe, DbJourneyPickup, DbJourneyDrop, DbJourneyDailyMap, DbJourneyPhantomStage, DbJourneyEndlessWave, DbJourneyLevel, DbJourneyCharacterAuraParam, DbJourneyRealmTitle, DbJourneyCharacter, DbJourneyRelicUnlock,
+  DbJourneyRegion, DbJourneyMapObject, DbJourneyHeatZone, DbJourneyWave, DbJourneyMonster, DbJourneyWeapon, DbJourneyWeaponLevel, DbJourneyEvoRecipe, DbJourneyPickup, DbJourneyDrop, DbJourneyDailyMap, DbJourneyPhantomStage, DbJourneyEndlessWave, DbJourneyLevel, DbJourneyCharacterAuraParam, DbJourneyRealmTitle, DbJourneyManifestStage, DbJourneyCharacter, DbJourneyRelicUnlock,
 } from '../types/database'
 
 export const MAX_JOURNEY_MONSTER_ABILITIES = 16
@@ -230,6 +230,16 @@ export const journeyLevelService = new JourneyLevelService()
 export const journeyCharacterAuraParamService = new JourneyCharacterAuraParamService()
 
 export const journeyRealmTitleService = new JourneyRealmTitleService()
+
+class JourneyManifestStageService extends BaseService<DbJourneyManifestStage> {
+  constructor() {
+    super('journey_manifest_stages', {
+      defaultOrder: { column: 'character_code', ascending: true },
+    })
+  }
+}
+
+export const journeyManifestStageService = new JourneyManifestStageService()
 
 export const journeyRelicUnlockService = new JourneyRelicUnlockService()
 

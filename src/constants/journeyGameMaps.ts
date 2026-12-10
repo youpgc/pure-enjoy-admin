@@ -558,3 +558,14 @@ export const JOURNEY_UNLOCK_CONDITION_TYPE_MAP: Record<string, { color: string; 
   revived: { color: 'orange', label: '曾还魂' },
   boss_killed: { color: 'purple', label: '伏诛妖王' },
 }
+
+/// 人物类型七类：出身（origin_type）与形态（manifest_type）共用同一枚举。
+export const JOURNEY_FIGURE_TYPE_MAP: Record<string, { color: string; label: string }> = {
+  yao: { color: '#B0AEA3', label: '妖' },
+  xian: { color: '#7DB6E8', label: '仙' },
+  fo: { color: '#E5C464', label: '佛' },
+  dao: { color: '#9BD4A8', label: '道' },
+  ren: { color: '#C9BFA8', label: '人' },
+  long: { color: '#6FC2C2', label: '龙' },
+  gui: { color: '#A894C4', label: '鬼' },
+}

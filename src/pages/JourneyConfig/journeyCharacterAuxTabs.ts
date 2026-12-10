@@ -1,7 +1,8 @@
-import { JOURNEY_AURA_PARAM_KEY_MAP, JOURNEY_REALM_TIER_LABELS } from '../../constants/game'
+import { JOURNEY_AURA_PARAM_KEY_MAP, JOURNEY_REALM_TIER_LABELS, JOURNEY_FIGURE_TYPE_MAP } from '../../constants/game'
 import {
   journeyCharacterAuraParamService,
   journeyRealmTitleService,
+  journeyManifestStageService,
 } from '../../services/gameService'
 import type { JourneyFieldDef, JourneyTabSchema } from './journeyTabSchema'
 
@@ -52,6 +53,23 @@ const realmTitleFields: JourneyFieldDef[] = [
   { name: 'title', label: '名号', type: 'text', required: true, width: 180, placeholder: '如 灵明石猴 / 斗战胜佛' },
 ]
 
+const manifestStageFields: JourneyFieldDef[] = [
+  {
+    name: 'character_code', label: '角色', type: 'select', optionsFrom: 'characters',
+    required: true, width: 130,
+  },
+  {
+    name: 'tier', label: '档位', type: 'select', required: true, width: 130,
+    options: numOpts(JOURNEY_REALM_TIER_LABELS),
+    enumMap: mapOf(JOURNEY_REALM_TIER_LABELS),
+  },
+  {
+    name: 'manifest_type', label: '形态', type: 'select', required: true, width: 110,
+    options: opts(JOURNEY_FIGURE_TYPE_MAP),
+    enumMap: mapOf(JOURNEY_FIGURE_TYPE_MAP),
+  },
+]
+
 export const characterAuxTabs: JourneyTabSchema[] = [
   {
     key: 'character_aura_params', label: '光环参数', service: journeyCharacterAuraParamService,
@@ -66,5 +84,12 @@ export const characterAuxTabs: JourneyTabSchema[] = [
     filter: { field: 'character_code', kind: 'lookup', lookup: 'characters', placeholder: '按角色筛选' },
     prefillFromFilter: true,
     intro: '角色境界名号（一行一档，tier 0~8 索引=档位）：每角色 9 档修行路径，第 9 档为原著正果名号；按角色+档位唯一，缺档由 App 回落内置按角色名号表。',
+  },
+  {
+    key: 'manifest_stages', label: '形态阶段', service: journeyManifestStageService,
+    fields: manifestStageFields,
+    filter: { field: 'character_code', kind: 'lookup', lookup: 'characters', placeholder: '按角色筛选' },
+    prefillFromFilter: true,
+    intro: '角色形态随境界档位的变化（一行一档，tier 0~8）：仅阶段变化角色（悟空）需配置，其余角色不配则恒取角色表形态。悟空默认 0~7 档为妖、第 9 档斗战胜佛为佛。',
   },
 ]

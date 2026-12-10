@@ -2666,6 +2666,9 @@ export interface DbJourneyMonster {
   behavior: string | null
   ability_key: string | null
   sprite_key: string | null
+  origin_type: string | null
+  manifest_type: string | null
+  figure_title: string | null
 }
 
 export interface DbJourneyWeapon {
@@ -2843,6 +2846,17 @@ export interface DbJourneyCharacter {
   unlock_merit_cost: number
   enabled: boolean
   sprite_key: string | null
+  origin_type: string | null
+  manifest_type: string | null
+  figure_title: string | null
+}
+
+/// 角色形态阶段（journey_manifest_stages：一行一档，仅阶段变化角色配置）
+export interface DbJourneyManifestStage {
+  id: string
+  character_code: string
+  tier: number
+  manifest_type: string
 }
 
 /// 西行关卡专属属性（journey_levels：一行一关，level_id=game_levels.id；

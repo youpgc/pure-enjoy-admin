@@ -8,9 +8,9 @@ import {
   JOURNEY_PICKUP_EFFECT_MAP,
   JOURNEY_DROP_SOURCE_MAP,
   JOURNEY_SLOT_CODE_MAP,
-  JOURNEY_BOSS_ABILITY_MAP,
   JOURNEY_MONSTER_PARAM_KEY_MAP,
   JOURNEY_WEAPON_PARAM_KEY_MAP,
+  JOURNEY_FIGURE_TYPE_MAP,
 } from '../../constants/game'
 import {
   journeyRegionService,
@@ -39,6 +39,7 @@ import type { JourneyFieldDef, JourneyTabSchema } from './journeyTabSchema'
 import { characterAuxTabs } from './journeyCharacterAuxTabs'
 import { unlockEntryTabs } from './journeyUnlockEntryTab'
 import { globalsFields } from './journeyGlobalFields'
+import { monsterFields, characterFields } from './journeyFigureFields'
 export { globalsFields }
 
 // 西行（journey）扩展配置表 Tab schema。
@@ -110,30 +111,6 @@ const waveFields: JourneyFieldDef[] = [
   { name: 'spawn_interval_ms', label: '刷怪间隔(ms)', type: 'number', required: true, min: 50, width: 120 },
   { name: 'buff_mult', label: '增强倍数', type: 'number', step: 0.1, min: 0, width: 100 },
   { name: 'loop', label: '循环层', type: 'switch', width: 90 },
-]
-
-// ---- 怪物 ----
-const monsterFields: JourneyFieldDef[] = [
-  { name: 'code', label: '编码', type: 'text', required: true, width: 140 },
-  { name: 'name', label: '名称', type: 'text', required: true, width: 120 },
-  {
-    name: 'ai_tier', label: 'AI 档', type: 'select', required: true, width: 90,
-    options: opts(JOURNEY_AI_TIER_MAP), enumMap: mapOf(JOURNEY_AI_TIER_MAP),
-  },
-  { name: 'base_hp', label: '基础血量', type: 'number', required: true, min: 1, width: 100 },
-  { name: 'base_speed', label: '基础移速', type: 'number', required: true, step: 0.1, min: 0, width: 100 },
-  { name: 'contact_damage', label: '接触伤害', type: 'number', required: true, min: 0, width: 100 },
-  { name: 'size_scale', label: '体型缩放', type: 'number', step: 0.1, min: 0.1, width: 100 },
-  { name: 'exp_drop', label: '经验掉落', type: 'number', min: 0, width: 100 },
-  { name: 'merit_drop', label: '功德掉落', type: 'number', min: 0, width: 100 },
-  { name: 'drop_table_code', label: '掉落表', type: 'text', width: 150, placeholder: '匹配掉落表 table_code（如 monster_normal_late）' },
-  { name: 'behavior', label: '机制行为', type: 'text', placeholder: '如 charge 冲撞', width: 110 },
-  {
-    name: 'ability_key', label: '妖王能力', type: 'select', width: 200,
-    options: opts(JOURNEY_BOSS_ABILITY_MAP), enumMap: mapOf(JOURNEY_BOSS_ABILITY_MAP),
-    placeholder: '空=无特殊能力（仅妖王生效）',
-  },
-  { name: 'sprite_key', label: '资源键', type: 'text', hideInTable: true },
 ]
 
 // ---- 法宝 ----
@@ -262,22 +239,6 @@ const dropFields: JourneyFieldDef[] = [
   { name: 'weight', label: '权重', type: 'number', required: true, min: 0, width: 80 },
   { name: 'qty_min', label: '最小数量', type: 'number', required: true, min: 0, width: 95 },
   { name: 'qty_max', label: '最大数量', type: 'number', required: true, min: 0, width: 95 },
-]
-
-// ---- 角色 ----
-const characterFields: JourneyFieldDef[] = [
-  { name: 'code', label: '编码', type: 'text', required: true, width: 110 },
-  { name: 'name', label: '名称', type: 'text', required: true, width: 100 },
-  { name: 'base_hp', label: '基础血量', type: 'number', required: true, min: 1, width: 100 },
-  { name: 'base_attack', label: '基础攻击', type: 'number', min: 0, width: 100 },
-  { name: 'armor', label: '初始护甲', type: 'number', min: 0, width: 100 },
-  { name: 'aura_name', label: '光环名', type: 'text', width: 110 },
-  { name: 'aura_desc', label: '光环说明', type: 'textarea', hideInTable: true },
-  { name: 'weapon_code', label: '特性法宝', type: 'select', optionsFrom: 'weaponsByCode', width: 150 },
-  { name: 'unlock_level_no', label: '解锁关卡号', type: 'number', required: true, min: 1, max: 81, width: 110 },
-  { name: 'unlock_merit_cost', label: '解锁功德', type: 'number', required: true, min: 0, width: 100 },
-  { name: 'enabled', label: '开放', type: 'switch', width: 80 },
-  { name: 'sprite_key', label: '资源键', type: 'text', hideInTable: true },
 ]
 
 // ---- 五行天赋分支（Admin 可编辑静态配置；v4 分支树制）----
@@ -418,10 +379,10 @@ export const JOURNEY_TAB_SCHEMAS: JourneyTabSchema[] = [
     intro: '区域=关卡分组（五行山→…→灵山），主题色用于地图覆层与 UI 色调；排序即西行顺序。关卡的区域归属在「西行管理 → 关卡编排 → 关卡属性」维护（存 journey_levels.region_code）。',
   },
   {
-    key: 'monsters', label: '怪物', service: journeyMonsterService, fields: monsterFields,
+    key: 'monsters', label: '敌方角色', service: journeyMonsterService, fields: monsterFields,
     iconPrefix: 'monster',
-    filters: [{ field: 'name', kind: 'text', placeholder: '按怪物名称筛选' }, { field: 'ai_tier', kind: 'static', options: opts(JOURNEY_AI_TIER_MAP), placeholder: '全部 AI 档' }],
-    intro: '怪物静态属性；难度主轴=单怪增强（血/伤/体型/技能），同屏量级收敛在 ~200。charge_* 冲撞参数只在妖王路径读取，普通/精英不生效；掉落表编码匹配掉落表页签的 table_code（如 monster_normal_late）。',
+    filters: [{ field: 'name', kind: 'text', placeholder: '按角色名称筛选' }, { field: 'ai_tier', kind: 'static', options: opts(JOURNEY_AI_TIER_MAP), placeholder: '全部 AI 档' }, { field: 'manifest_type', kind: 'static', options: opts(JOURNEY_FIGURE_TYPE_MAP), placeholder: '全部形态' }],
+    intro: '敌方角色静态属性；难度主轴=单怪增强（血/伤/体型/技能），同屏量级收敛在 ~200。出身=原本来历、形态=当前身份（如来/观音为佛、老君/镇元子为道、哪吒/二郎为仙，下凡者形态仍妖），称谓按原著优先且后台可改；charge_* 冲撞参数只在妖王路径读取；掉落表编码匹配掉落表页签的 table_code（如 monster_normal_late）。',
   },
   {
     key: 'weapons', label: '法宝', service: journeyWeaponService, fields: weaponFields,
@@ -460,10 +421,10 @@ export const JOURNEY_TAB_SCHEMAS: JourneyTabSchema[] = [
   //   intro: '每日游历地图列表（运营可增删）：App 端每日任选一图进入，进入即计次（主动放弃同样占次）；主题色驱动地图渲染。',
   // },
   {
-    key: 'characters', label: '角色', service: journeyCharacterService, fields: characterFields,
+    key: 'characters', label: '出战角色', service: journeyCharacterService, fields: characterFields,
     iconPrefix: 'char',
-    filters: [{ field: 'name', kind: 'text', placeholder: '按角色名称筛选' }, { field: 'code', kind: 'text', placeholder: '按角色编码筛选' }],
-    intro: '解锁=通关对应出场关卡（unlock_level_no）+功德门槛（unlock_merit_cost）；唐僧为初始角色（unlock_level_no=1、功德 0）。非取经扩展角色（哪吒/红孩儿/铁扇公主/太上老君/金角大王）同链路可解锁可游玩，特性法宝跟随角色解锁自动入池；「开放」开关禁用后 App 端角色组/天赋页/出战舞台全部隐藏。',
+    filters: [{ field: 'name', kind: 'text', placeholder: '按角色名称筛选' }, { field: 'code', kind: 'text', placeholder: '按角色编码筛选' }, { field: 'origin_type', kind: 'static', options: opts(JOURNEY_FIGURE_TYPE_MAP), placeholder: '全部出身' }],
+    intro: '出战角色；解锁=通关对应出场关卡（unlock_level_no）+功德门槛（unlock_merit_cost），唐僧为初始角色。出身/形态/称谓按原著归类且后台可改；悟空形态随境界档位变化，在「形态阶段」页签配置（仅终档斗战胜佛为佛）。非取经扩展角色同链路可解锁可游玩；「开放」开关禁用后 App 端角色组/天赋页/出战舞台全部隐藏。',
   },
   // 光环参数 / 境界名号两个 Tab 已抽到 journeyCharacterAuxTabs.ts，在此展开。
   ...characterAuxTabs,
