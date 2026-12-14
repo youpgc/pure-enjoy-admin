@@ -16,7 +16,7 @@ const CONDITION_TYPES = [
   { value: 'total_kills', label: '累计击败妖魔' },
   { value: 'boss_kills', label: '击败指定妖王' },
   { value: 'build_runs', label: '该组合通关局数' },
-  { value: 'level_cleared', label: '通关难度' },
+  { value: 'level_cleared', label: '最远通关关卡号' },
 ]
 
 /// 编辑表单值：三类必带各自数组 + 可选出战角色；附加条件动态列表逐条录入。
@@ -46,6 +46,7 @@ const JourneyBuildPresetTab: React.FC = () => {
   const [weaponOptions, setWeaponOptions] = useState<Record<string, Array<{ value: string; label: string }>>>({ passive: [], effect: [] })
   const [characterOptions, setCharacterOptions] = useState<Array<{ value: string; label: string }>>([])
   const [loading, setLoading] = useState(false)
+  const [saving, setSaving] = useState(false)
   const [editing, setEditing] = useState<DbJourneyBuildPreset | null>(null)
   const [open, setOpen] = useState(false)
   const [form] = Form.useForm<FormValues>()
@@ -116,6 +117,8 @@ const JourneyBuildPresetTab: React.FC = () => {
   }
 
   const handleSave = async () => {
+    if (saving) return
+    setSaving(true)
     try {
       const values = await form.validateFields()
       const conditions: JourneyBuildCondition[] = (values.conditions ?? [])
@@ -152,6 +155,8 @@ const JourneyBuildPresetTab: React.FC = () => {
       await load()
     } catch (error) {
       handleApiError(error, 'BuildPreset-保存')
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -215,6 +220,7 @@ const JourneyBuildPresetTab: React.FC = () => {
         open={open}
         onCancel={() => { setOpen(false); setEditing(null) }}
         onOk={handleSave}
+        confirmLoading={saving}
         destroyOnClose
         width={680}
       >
