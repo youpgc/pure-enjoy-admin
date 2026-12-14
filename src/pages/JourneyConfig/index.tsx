@@ -77,6 +77,7 @@ const PRIMARY_TABS: PrimaryTab[] = [
     label: '角色与养成',
     children: [
       crud('characters'),
+      crud('manifest_stages', '形态阶段'),
       crud('character_aura_params'),
       crud('realm_titles'),
       crud('talent_branches'),
