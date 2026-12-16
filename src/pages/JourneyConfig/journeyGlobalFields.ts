@@ -19,7 +19,19 @@ export const globalsFields: JourneyFieldDef[] = [
   { name: 'exp_base', label: '经验曲线基数', type: 'number', min: 0, width: 120 },
   { name: 'exp_per_lv', label: '经验曲线每级增量', type: 'number', min: 0, width: 150 },
   { name: 'boss_spawn_delay_sec', label: '妖王降临延迟（秒）', type: 'number', min: 0, max: 3600, width: 160 },
-  { name: 'boss_respawn_cd_sec', label: '妖王复活冷却（秒）', type: 'number', min: 0, max: 3600, width: 160 },
+  {
+    name: 'boss_respawn_cd_sec',
+    label: '妖王复活冷却（秒）',
+    type: 'number',
+    min: 1,
+    max: 3600,
+    width: 160,
+    // 兵解等待与主线复活倒计时均以该秒数为基准，非正值会让妖王停在空血占位并重复结算收益。
+    validate: (v) => {
+      const n = typeof v === 'number' ? v : Number(v)
+      return Number.isFinite(n) && n > 0 ? null : '妖王复活冷却必须大于 0 秒'
+    },
+  },
   { name: 'boss_warn_sec', label: '妖王降临预警（秒）', type: 'number', min: 0, max: 3600, width: 160 },
   { name: 'early_game_protect_sec', label: '前期发育保护（秒）', type: 'number', min: 0, max: 3600, width: 160 },
   { name: 'elite_min_lv', label: '精英登场最低等级', type: 'number', required: true, step: 1, precision: 0, min: 1, max: 999, width: 160 },

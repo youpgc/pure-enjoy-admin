@@ -54,7 +54,18 @@ const JourneyGlobalsFormModal: React.FC<JourneyGlobalsFormModalProps> = ({
             key={field.name}
             name={field.name}
             label={field.label}
-            rules={field.required ? [{ required: true, message: `请填写${field.label}` }] : undefined}
+            rules={[
+              ...(field.required ? [{ required: true, message: `请填写${field.label}` }] : []),
+              ...(field.validate
+                ? [{
+                    validator: (_: unknown, value: unknown) => {
+                      const message = field.validate!(value)
+                      if (message) return Promise.reject(new Error(message))
+                      return Promise.resolve()
+                    },
+                  }]
+                : []),
+            ]}
           >
             {field.type === 'number' ? (
               <InputNumber
