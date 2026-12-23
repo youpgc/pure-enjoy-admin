@@ -70,6 +70,8 @@ export const DIMENSION_LABELS: Record<string, { name: string; unit: string }> = 
   perfect_clears: { name: '全清次数', unit: '次' },
   level_reached: { name: '达到等级', unit: '级' },
   garbage_cleared: { name: '清除垃圾行', unit: '行' },
+  hints_used: { name: '提示使用次数', unit: '次' },
+  shuffles_used: { name: '洗牌使用次数', unit: '次' },
 }
 
 /// 分组键（group_key）中文标签。
@@ -102,6 +104,11 @@ const GROUP_TOPIC_LABELS: Record<string, string> = {
   pc: '全清',
   combo: '连消',
   lines_total: '消行累计',
+  classic_tier: '经典段位',
+  timed_tier: '限时段位',
+  no_help: '无道具通关',
+  clear: '累计通关',
+  level: '关卡阶梯',
 }
 
 /// `score:global:*` 的全局族有专属语义（跨游戏段位），单独列出避免被 generic 规则误读。
@@ -115,6 +122,7 @@ export const GAME_LABELS: Record<string, string> = {
   g2048: '2048',
   sheep: '羊了个羊',
   tetris: '俄罗斯方块',
+  link: '连连看',
   global: '全局',
   all: '全局',
 }
@@ -143,6 +151,9 @@ export function groupLabel(key?: string | null): string {
     return `${gameOf(second)} · ${topic}`
   }
   if (parts.length === 2) {
+    if (GAME_LABELS[second]) {
+      return `${gameOf(second)} · ${GROUP_TOPIC_LABELS[scope] ?? scope}`
+    }
     return `${gameOf(scope)} · ${GROUP_TOPIC_LABELS[second] ?? second}`
   }
   return key
@@ -168,6 +179,7 @@ export const MODE_LABELS: Record<string, string> = {
   survival: '生存模式',
   daily: '每日挑战',
   boss: 'Boss 模式',
+  free: '自由模式',
 }
 
 /// 段位名映射（condition.tier 1..7）

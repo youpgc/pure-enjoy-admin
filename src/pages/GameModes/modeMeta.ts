@@ -23,6 +23,7 @@ export const PLAY_KIND_OPTIONS: PlayKindOption[] = [
   { value: 'obstacle', label: '消消乐 · 破冰' },
   { value: 'timed', label: '消消乐 · 限时' },
   { value: 'boss', label: '消消乐 · Boss' },
+  { value: 'brawl', label: '消消乐 · 乱斗' },
   { value: 'merge', label: '羊了个羊 · 合成' },
   // 俄罗斯方块（2026-10-09）
   { value: 'tetris', label: '俄罗斯方块 · 马拉松' },
@@ -34,12 +35,15 @@ export const PLAY_KIND_OPTIONS: PlayKindOption[] = [
   { value: 'tetris_survival', label: '俄罗斯方块 · 生存' },
   { value: 'tetris_daily', label: '俄罗斯方块 · 每日挑战' },
   { value: 'tetris_boss', label: '俄罗斯方块 · Boss' },
+  { value: 'link', label: '连连看 · 经典/自由' },
+  { value: 'link_timed', label: '连连看 · 限时' },
+  { value: 'link_challenge', label: '连连看 · 限步' },
 ]
 
 /** 各游戏允许的 play_kind（与 App 引擎分支一一对应，跨游戏不可混用） */
 export const PLAY_KINDS_BY_GAME: Record<string, string[]> = {
   g2048: ['2048', '2048_timed', '2048_challenge', '2048_endless'],
-  match3: ['score', 'clear', 'collect', 'obstacle', 'timed', 'boss'],
+  match3: ['score', 'clear', 'collect', 'obstacle', 'timed', 'boss', 'brawl'],
   sheep: ['merge'],
   tetris: [
     'tetris',
@@ -51,6 +55,7 @@ export const PLAY_KINDS_BY_GAME: Record<string, string[]> = {
     'tetris_daily',
     'tetris_boss',
   ],
+  link: ['link', 'link_timed', 'link_challenge'],
 }
 
 /** 按游戏编码过滤 play_kind 选项；gameCode 未知（未选游戏）时返回全量 */
@@ -139,4 +144,7 @@ export const CONFIG_TEMPLATES: Record<string, Record<string, unknown>> = {
     speed_factor: 0.88,
     special_chance: 0.05,
   },
+  link: { rows: 15, cols: 8, types: 6 },
+  link_timed: { rows: 15, cols: 8, types: 6, time_limit: 110, goal_score: 3600 },
+  link_challenge: { rows: 15, cols: 8, types: 6, max_moves: 60 },
 }

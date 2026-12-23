@@ -57,6 +57,7 @@ export function levelConditionDesc(
   else if (c.timeLimit) parts.push(`限时 ${c.timeLimit}s`)
   if (c.moves || c.max_moves) parts.push(`限 ${c.moves ?? c.max_moves} 步`)
   if (c.goal) parts.push(`得分≥${c.goal}`)
+  if (c.goal_score) parts.push(`得分≥${c.goal_score}`)
   if (c.jelly || c.jelly_layers) parts.push(`果冻 ${c.jelly ?? c.jelly_layers} 层`)
   // 颜色收集目标（新数组口径 → 彩色圆点 + 中文名；旧单值口径 → 纯文本）
   const collectDesc = (arr: any[]): React.ReactNode[] =>
@@ -77,6 +78,7 @@ export function levelConditionDesc(
     parts.push(gameCode === 'g2048' ? `合成 ${c.target}` : `目标 ${c.target}`)
   }
   const t = lv.target as Record<string, any> | null
+  if (t?.pairs) parts.push(`清空 ${t.pairs} 对`)
   if (!parts.length && t?.score) parts.push(`得分≥${t.score}`)
   if (!parts.length && t?.type === 'none') parts.push('合成目标方块')
   if (!parts.length) return '-'
