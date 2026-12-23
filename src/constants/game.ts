@@ -102,6 +102,9 @@ export const GAME_SHARED_ICON_OPTIONS: { label: string; value: string; group: st
   { group: '游戏封面', label: '2048', value: 'g2048' },
   { group: '游戏封面', label: '羊了个羊', value: 'sheep' },
   { group: '游戏封面', label: '消消乐', value: 'match3' },
+  { group: '游戏封面', label: '连连看', value: 'link' },
+  { group: '游戏封面', label: '俄罗斯方块', value: 'tetris' },
+  { group: '游戏封面', label: '西行', value: 'journey' },
   // 模式图标（game_modes.icon，与 App 端同文件名）
   { group: '模式', label: '经典模式', value: 'mode_classic' },
   { group: '模式', label: '限时模式', value: 'mode_timed' },
@@ -114,6 +117,17 @@ export const GAME_SHARED_ICON_OPTIONS: { label: string; value: string; group: st
   { group: '模式', label: '混合模式', value: 'mode_blended' },
   { group: '模式', label: '自由模式', value: 'mode_free' },
   { group: '模式', label: '乱斗模式', value: 'mode_brawl' },
+  { group: '模式', label: '计分模式', value: 'mode_score' },
+  { group: '模式', label: '消除模式(果冻)', value: 'mode_clear' },
+  { group: '模式', label: '收集模式', value: 'mode_collect' },
+  { group: '模式', label: '破冰模式', value: 'mode_obstacle' },
+  { group: '模式', label: 'Boss 模式', value: 'mode_boss' },
+  { group: '模式', label: '马拉松模式', value: 'mode_marathon' },
+  { group: '模式', label: '竞速模式', value: 'mode_sprint' },
+  { group: '模式', label: '闪电模式', value: 'mode_blitz' },
+  { group: '模式', label: '挖掘模式', value: 'mode_dig' },
+  { group: '模式', label: '生存模式', value: 'mode_survival' },
+  { group: '模式', label: '每日挑战', value: 'mode_daily' },
   // 牧场主题（羊了个羊图块）
   { group: '牧场', label: '小羊', value: 'sheep_01_lamb' },
   { group: '牧场', label: '小鸡', value: 'sheep_02_chick' },
@@ -147,6 +161,12 @@ export const PROP_ICON_OPTIONS: { label: string; value: string; group: string }[
   { group: '羊了个羊道具', label: '移出卡', value: 'prop_remove' },
   { group: '羊了个羊道具', label: '撤回卡', value: 'prop_undo' },
   { group: '羊了个羊道具', label: '洗牌卡(羊)', value: 'prop_shuffle_sheep' },
+  { group: '俄罗斯方块道具', label: '时缓卡', value: 'prop_slow' },
+  { group: '俄罗斯方块道具', label: '激光卡', value: 'prop_laser' },
+  { group: '俄罗斯方块道具', label: '地震卡', value: 'prop_quake' },
+  { group: '俄罗斯方块道具', label: '磁铁卡', value: 'prop_magnet' },
+  { group: '俄罗斯方块道具', label: '换块卡', value: 'prop_swap' },
+  { group: '俄罗斯方块道具', label: '清屏卡', value: 'prop_nuke' },
 ]
 
 // 成就图标资产（独立目录，与游戏图标分离）
